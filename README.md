@@ -20,7 +20,7 @@ lkm video "Empty cinematic establishing shot of a misty city street after rain"
 ## Highlights
 
 - Image and video generation in one CLI.
-- Built-in modality defaults: `gpt-image-2` for images and `kling-v3` for videos.
+- Built-in modality defaults: `gpt-image-2` for images and `kling-3.0` for videos.
 - Dynamic model-specific options generated from LinkModel model schemas.
 - Blocking generation by default, with `--no-wait` and resumable `status --wait`.
 - Artifact download, URL-only output, and optional `--open` support.
@@ -215,11 +215,26 @@ lkm video "a cinematic product orbit"
 lkm video gen "a cinematic product orbit"
 ```
 
-The built-in video default is `kling-v3`.
+The built-in video default is `kling-3.0`. Legacy names `kling-v3` and
+`Kling4.0` remain accepted and send the canonical `kling-3.0` and `kling-4.0`
+model names respectively.
+
+Boolean model flags also accept a negative form, such as `--no-extends-audio`.
+For supported media-only modes, the prompt can be omitted. For example:
+
+```sh
+lkm video gen -m gemini-omni-1.2-flash \
+  --extends-omni-task upscale \
+  --video-list https://example.com/source.mp4 \
+  --resolution 4K
+```
+
+Mode-specific defaults and incompatible parameter combinations are checked locally.
+`lkm models show <model> --json` includes conditional constraints and input requirements.
 
 ```sh
 lkm video gen --help
-lkm video gen -m kling-v3 --help
+lkm video gen -m kling-3.0 --help
 lkm video gen "Empty cinematic establishing shot of a misty city street after rain" \
   --duration 5 \
   --resolution 720P \
@@ -242,7 +257,7 @@ Common options:
 
 | Option | Description | Default |
 |---|---|---|
-| `-m, --model <model>` | Video model name | `kling-v3` |
+| `-m, --model <model>` | Video model name | `kling-3.0` |
 | `-o, --out <dir>` | Download directory | `.` |
 | `--no-wait` | Create the task and exit with `task_id` | `false` |
 | `--no-download` | Wait for completion and print URLs only | `false` |
@@ -252,7 +267,7 @@ Common options:
 | `--api-key <key>` | Override configured authentication | None |
 
 Selected-model options are registered from generated schemas. For example,
-`kling-v3` exposes options such as `--duration`, `--resolution`, `--size`,
+`kling-3.0` exposes options such as `--duration`, `--resolution`, `--size`,
 `--extends-audio`, `--extends-cfg-scale`, `--extends-negative-prompt`,
 `--first-frame-image`, and `--last-frame-image`.
 
@@ -301,13 +316,13 @@ Built-in defaults:
 | Modality | Default model |
 |---|---|
 | Image | `gpt-image-2` |
-| Video | `kling-v3` |
+| Video | `kling-3.0` |
 
 Configure your own defaults:
 
 ```sh
 lkm config set default-image-model seedream-4.5
-lkm config set default-video-model kling-v3
+lkm config set default-video-model kling-3.0
 lkm config models
 ```
 
@@ -325,8 +340,8 @@ Inspect bundled schemas:
 ```sh
 lkm models list
 lkm models list --modality video
-lkm models show kling-v3
-lkm models show kling-v3 --json
+lkm models show kling-3.0
+lkm models show kling-3.0 --json
 ```
 
 Maintain generated schemas:

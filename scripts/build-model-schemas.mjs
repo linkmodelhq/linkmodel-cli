@@ -1,38 +1,20 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const baseUrl = 'https://server.linkmodel.ai/auroraai/v1';
-
-async function request(path) {
-  const response = await fetch(`${baseUrl}${path}`, { headers: { Accept: 'application/json' } });
-  const envelope = await response.json();
-  if (!response.ok || envelope.code !== 0 || envelope.data == null) {
-    throw new Error(envelope.msg || `Upstream request failed (HTTP ${response.status})`);
-  }
-  return envelope.data;
-}
-
-function fieldsForSchema(schema) {
-  if (Array.isArray(schema?.fields)) return schema.fields;
-  if (Array.isArray(schema?.parameters)) return schema.parameters;
-  if (schema?.data && typeof schema.data === 'object') return fieldsForSchema(schema.data);
-  if (schema?.schema && typeof schema.schema === 'object') return fieldsForSchema(schema.schema);
-  return [];
-}
-
-function supportsMode(model, mode) {
-  const values = [model.mode_type, model.mode, model.type];
-  return values.some((value) => typeof value === 'string' && value.toLowerCase() === mode);
-}
+import { fetchCatalog, fetchSchemas, fieldsForSchema, supportsMode } from './upstream.mjs';
 
 function fieldType(field) {
   const constraints = field.constraints ?? {};
   const itemFormat = typeof constraints.item_format === 'string' ? constraints.item_format : field.item_format;
   const format = typeof constraints.format === 'string' ? constraints.format : field.format;
-  if (field.type === 'int') return 'integer';
-  if (field.type === 'float') return 'float';
-  if (field.type === 'bool') return 'bool';
-  if (field.type === 'array') return itemFormat === 'url' ? 'urlArray' : 'stringArray';
+  if (['int', 'integer'].includes(field.type)) return 'integer';
+  if (['float', 'number'].includes(field.type)) return 'float';
+  if (['bool', 'boolean'].includes(field.type)) return 'bool';
+  if (field.type === 'array') {
+    const values = field.enum_values ?? constraints.enum_values;
+    if (Array.isArray(values) && values.length && values.every(value => typeof value === 'boolean')) return 'boolArray';
+    return itemFormat === 'url' ? 'urlArray' : 'stringArray';
+  }
   if (field.type === 'object') return 'object';
   return format === 'url' ? 'url' : 'string';
 }
@@ -42,7 +24,7 @@ function fieldFlags(name, type) {
   if (type === 'bool') return flag;
   if (type === 'url') return `${flag} <url>`;
   if (type === 'urlArray') return `${flag} <url...>`;
-  if (type === 'stringArray') return `${flag} <value...>`;
+  if (type === 'stringArray' || type === 'boolArray') return `${flag} <value...>`;
   return `${flag} <value>`;
 }
 
@@ -57,7 +39,7 @@ function numberValue(field, names) {
 
 function choices(field) {
   const values = field.enum_values ?? field.constraints?.enum_values ?? field.enum ?? field.choices;
-  return Array.isArray(values) && values.every((value) => typeof value === 'string' || typeof value === 'number')
+  return Array.isArray(values) && values.every((value) => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
     ? values
     : undefined;
 }
@@ -75,7 +57,7 @@ function fieldDescription(field) {
 
 function modelSchema(mode, models, schemas) {
   const selected = models.filter((model) => supportsMode(model, mode)).sort((a, b) => a.name.localeCompare(b.name));
-  const preferredDefault = mode === 'image' ? 'gpt-image-2' : 'kling-v3';
+  const preferredDefault = mode === 'image' ? 'gpt-image-2' : 'kling-3.0';
   const defaultModel = selected.some((model) => model.name === preferredDefault) ? preferredDefault : selected[0]?.name ?? preferredDefault;
   const entries = selected.map((model) => {
     const allFields = fieldsForSchema(schemas[model.name]);
@@ -97,29 +79,22 @@ function modelSchema(mode, models, schemas) {
         const value = numberValue(field, [source]);
         if (value !== undefined && spec[target] === undefined) spec[target] = value;
       }
+      const pattern = field.constraints?.regex ?? field.regex;
+      if (pattern) spec.pattern = pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}');
+      if (field.conditional_constraints?.length) spec.conditions = field.conditional_constraints;
       fields[field.name] = spec;
     }
-    const promptSpec = { minLength: numberValue(prompt ?? {}, ['min_length']) ?? 1 };
+    const mediaPrompt = schemas[model.name].requirements?.some(rule => rule.type === 'one_of_required' && rule.fields.includes('prompt'));
+    const promptSpec = { minLength: mediaPrompt ? 0 : numberValue(prompt ?? {}, ['min_length']) ?? 1 };
     const maxLength = numberValue(prompt ?? {}, ['max_length']);
     if (maxLength !== undefined) promptSpec.maxLength = maxLength;
-    return [model.name, { prompt: promptSpec, fields }];
+    return [model.name, { prompt: promptSpec, fields, ...(schemas[model.name].requirements?.length ? { requirements: schemas[model.name].requirements } : {}) }];
   });
   return { defaultModel, models: Object.fromEntries(entries) };
 }
 
-const firstPage = await request('/display-models?lang=en&page=1&page_size=100');
-const models = Array.isArray(firstPage) ? firstPage : firstPage.items ?? firstPage.list ?? firstPage.models ?? [];
-const total = Array.isArray(firstPage) ? models.length : firstPage.total ?? models.length;
-for (let page = 2; models.length < total; page++) {
-  const data = await request(`/display-models?lang=en&page=${page}&page_size=100`);
-  const items = Array.isArray(data) ? data : data.items ?? data.list ?? data.models ?? [];
-  if (items.length === 0) break;
-  models.push(...items);
-}
-const schemas = {};
-for (const model of [...models].sort((a, b) => a.name.localeCompare(b.name))) {
-  schemas[model.name] = await request(`/display-models/${encodeURIComponent(model.name)}/parameter-schema?lang=en`);
-}
+const models = await fetchCatalog();
+const schemas = await fetchSchemas(models);
 
 const image = modelSchema('image', models, schemas);
 const video = modelSchema('video', models, schemas);
@@ -133,3 +108,4 @@ const source = [
   '',
 ].join('\n');
 await writeFile(fileURLToPath(new URL('../src/generated/model-schemas.ts', import.meta.url)), source);
+console.log(`Generated image/video schemas from ${models.length} catalog models and ${Object.keys(schemas).length} parameter schemas.`);

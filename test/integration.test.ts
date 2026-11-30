@@ -72,6 +72,12 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
       });
     }
     // HTTP 200 + non-zero business code:insufficient balance(real regression case; do not hide it)
+    if (body.model === 'kling-image-4.0') {
+      assert.equal(body.size, undefined);
+      assert.equal(body.quality, undefined);
+      assert.equal(body.max_images, undefined);
+      assert.equal(body.extends.kling.long_image, true);
+    }
     if (prompt === 'billing-case') {
       return sendJson(res, 200, {
         code: 500,
@@ -114,9 +120,19 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   if (req.method === 'POST' && url.pathname === '/v1/videos/generations') {
     counts.create++;
     const body = JSON.parse(await readBody(req));
+    if (body.model === 'seedance-2-5-flash') {
+      assert.equal(body.duration, 5);
+      assert.equal(body.extends.audio, false);
+    }
+    if (body.model === 'gemini-omni-1.2-flash') {
+      assert.equal(body.duration, undefined);
+      assert.equal(body.size, undefined);
+      assert.equal(body.resolution, '4K');
+      assert.equal(body.extends.omni.task, 'upscale');
+    }
     if (body.prompt === 'kling-case') {
       if (
-        body.model !== 'kling-v3'
+        body.model !== 'kling-3.0'
         || body.extends?.cfg_scale !== 0.7
         || body.extends?.audio !== true
       ) {
@@ -287,6 +303,32 @@ function runCli(
   });
 }
 
+test('CLI compatibility: conditional defaults, media-only upscale, booleans, and legacy aliases reach the mock API', async () => {
+  const cases = [
+    ['image', 'gen', 'Long page', '-m', 'kling-image-4.0', '--extends-kling-long-image', '--no-wait'],
+    ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--video-list', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
+    ['video', 'gen', 'Typed fields', '-m', 'seedance-2-5-flash', '--duration', '5', '--no-extends-audio', '--no-wait'],
+    ['video', 'gen', 'kling-case', '-m', 'kling-v3', '--extends-cfg-scale', '0.7', '--extends-audio', '--no-wait'],
+  ];
+  for (const args of cases) {
+    const result = await runCli(args);
+    assert.equal(result.code, 0, result.stderr);
+  }
+});
+
+test('CLI rejects incompatible new mode options before creating a task', async () => {
+  const before = counts.create;
+  for (const args of [
+    ['image', 'gen', 'Long page', '-m', 'kling-image-4.0', '--extends-kling-long-image', '--quality', '2K'],
+    ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--video-list', 'https://x/source.mp4'],
+    ['video', 'gen', 'A landscape', '-m', 'seedance-2-5-flash', '--duration', '5.5'],
+  ]) {
+    const result = await runCli(args);
+    assert.equal(result.code, 2, result.stderr);
+  }
+  assert.equal(counts.create, before);
+});
+
 const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lm-out-'));
 
 test('CLI also works when invoked through a symlink, as with npm link or global bin links', async () => {
@@ -380,13 +422,13 @@ test('generated image model option:seedream-4.5 --max-images sends max_images', 
   assert.equal(r.stdout.trim(), 'task-ok');
 });
 
-test('generated video model option:kling-v3 dotted extends sends nested parameters', async () => {
+test('generated video model option:kling-3.0 dotted extends sends nested parameters', async () => {
   const r = await runCli([
     'video',
     'gen',
     'kling-case',
     '-m',
-    'kling-v3',
+    'kling-3.0',
     '--extends-cfg-scale',
     '0.7',
     '--extends-audio',
@@ -396,7 +438,7 @@ test('generated video model option:kling-v3 dotted extends sends nested paramete
   assert.equal(r.stdout.trim(), 'video-ok');
 });
 
-test('system default video model:uses kling-v3 when no config and no -m are provided', async () => {
+test('system default video model:uses kling-3.0 when no config and no -m are provided', async () => {
   const r = await runCli([
     'video',
     'gen',
@@ -428,7 +470,7 @@ test('config default-image-model:uses configured model and registers its model-s
 
 test('config default-video-model:uses configured model and registers dotted parameters when -m is omitted', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-home-'));
-  const set = await runCli(['config', 'set', 'default-video-model', 'kling-v3'], { HOME: home });
+  const set = await runCli(['config', 'set', 'default-video-model', 'kling-3.0'], { HOME: home });
   assert.equal(set.code, 0, set.stderr);
   const r = await runCli([
     'video',
@@ -799,7 +841,7 @@ test('status 401:exit code 3', async () => {
 test('auth login/status/logout verifies API key before saving, and logout removes only api_key', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-home-'));
   const key = 'test-key';
-  const setModel = await runCli(['config', 'set', 'default-video-model', 'kling-v3'], { HOME: home });
+  const setModel = await runCli(['config', 'set', 'default-video-model', 'kling-3.0'], { HOME: home });
   assert.equal(setModel.code, 0, setModel.stderr);
 
   const authCheckBefore = counts.authCheck;
@@ -827,7 +869,7 @@ test('auth login/status/logout verifies API key before saving, and logout remove
   assert.equal(logout.code, 0, logout.stderr);
   const config = JSON.parse(fs.readFileSync(path.join(home, '.linkmodel', 'config.json'), 'utf8'));
   assert.equal(config.api_key, undefined);
-  assert.equal(config.default_video_model, 'kling-v3');
+  assert.equal(config.default_video_model, 'kling-3.0');
 });
 
 test('auth login with invalid API key does not write config and exits 3', async () => {
@@ -847,9 +889,9 @@ test('models list/show reads built-in schema', async () => {
   const list = await runCli(['models', 'list', '--modality', 'video', '--json']);
   assert.equal(list.code, 0, list.stderr);
   const models = JSON.parse(list.stdout.trim()).models;
-  assert.ok(models.some((m: { name: string; default: boolean }) => m.name === 'kling-v3' && m.default));
+  assert.ok(models.some((m: { name: string; default: boolean }) => m.name === 'kling-3.0' && m.default));
 
-  const show = await runCli(['models', 'show', 'kling-v3', '--json']);
+  const show = await runCli(['models', 'show', 'kling-3.0', '--json']);
   assert.equal(show.code, 0, show.stderr);
   const detail = JSON.parse(show.stdout.trim());
   assert.equal(detail.modality, 'video');
@@ -914,7 +956,7 @@ test('config list / get <name> reads default models and keeps api-key masked', a
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-home-'));
   await runCli(['config', 'set', 'api-key', 'sk-testkey1234567890'], { HOME: home });
   await runCli(['config', 'set', 'default-image-model', 'seedream-4.5'], { HOME: home });
-  await runCli(['config', 'set', 'default-video-model', 'kling-v3'], { HOME: home });
+  await runCli(['config', 'set', 'default-video-model', 'kling-3.0'], { HOME: home });
 
   const image = await runCli(['config', 'get', 'default-image-model'], { HOME: home });
   assert.equal(image.code, 0, image.stderr);
@@ -925,5 +967,5 @@ test('config list / get <name> reads default models and keeps api-key masked', a
   const payload = JSON.parse(list.stdout.trim());
   assert.equal(payload.api_key, 'sk-test…7890');
   assert.equal(payload.default_image_model, 'seedream-4.5');
-  assert.equal(payload.default_video_model, 'kling-v3');
+  assert.equal(payload.default_video_model, 'kling-3.0');
 });

@@ -1,3 +1,5 @@
+import type { ConditionalConstraint, ModelRequirement } from '../modalities/model-schema.js';
+
 export const UPSTREAM_BASE_URL = 'https://server.linkmodel.ai/auroraai/v1';
 const DISPLAY_MODELS_PAGE_SIZE = 100;
 
@@ -13,6 +15,7 @@ export interface DisplayModel {
 export interface UpstreamField {
   name: string;
   type: string;
+  conditional_constraints?: ConditionalConstraint[];
   description?: string;
   default?: unknown;
   required?: boolean;
@@ -37,6 +40,7 @@ export interface UpstreamField {
 export interface UpstreamParameterSchema {
   fields?: UpstreamField[];
   parameters?: UpstreamField[];
+  requirements?: ModelRequirement[];
   [key: string]: unknown;
 }
 

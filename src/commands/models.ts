@@ -1,15 +1,13 @@
-import {
-  GENERATED_IMAGE_MODEL_SCHEMA,
-  GENERATED_VIDEO_MODEL_SCHEMA,
-} from '../generated/model-schemas.js';
+import { IMAGE_MODEL_SCHEMA } from '../modalities/image.js';
+import { VIDEO_MODEL_SCHEMA } from '../modalities/video.js';
 import type { ModelFieldSpec, ModelSchema } from '../modalities/model-schema.js';
 import { EXIT, makeReporter, reportFailure, type CommandDeps } from './gen.js';
 
 type ModalityName = 'image' | 'video';
 
 const SCHEMAS: Record<ModalityName, ModelSchema> = {
-  image: GENERATED_IMAGE_MODEL_SCHEMA,
-  video: GENERATED_VIDEO_MODEL_SCHEMA,
+  image: IMAGE_MODEL_SCHEMA,
+  video: VIDEO_MODEL_SCHEMA,
 };
 
 export interface ModelsListOptions {
@@ -62,6 +60,8 @@ export function runModelsShow(
     ok: true,
     modality: found.modality,
     name,
+    api_model: found.schema.models[name].apiModel ?? name,
+    requirements: found.schema.models[name].requirements ?? [],
     default: found.schema.defaultModel === name,
     prompt: found.schema.models[name].prompt,
     fields,
@@ -112,6 +112,8 @@ function describeField(name: string, field: ModelFieldSpec) {
     description: field.description,
     default: field.default,
     choices: field.choices,
+    pattern: field.pattern,
+    conditions: field.conditions,
     constraints,
   };
 }

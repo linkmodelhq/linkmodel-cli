@@ -24,6 +24,7 @@ test('parseGenOptions: normalizes raw Commander opts and applies defaults', () =
     }),
     {
       model: 'seedance-2-0',
+      'extends.audio': true,
       duration: 8,
       resolution: '480P',
       size: '9x16',

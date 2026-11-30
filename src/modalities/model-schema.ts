@@ -11,9 +11,23 @@ type FieldType =
   | 'float'
   | 'bool'
   | 'stringArray'
+  | 'boolArray'
+  | 'objectArray'
   | 'url'
   | 'urlArray'
   | 'object';
+
+export interface ConditionalConstraint {
+  if: { field: string; op: 'eq' | 'neq' | 'in' | 'not_in' | 'empty' | 'not_empty'; value?: unknown };
+  constraints: { enum_values?: (string | number | boolean)[]; min?: number; max?: number; min_length?: number; max_length?: number; array_min_length?: number; array_max_length?: number; regex?: string };
+  message?: string;
+}
+
+export interface ModelRequirement {
+  type: 'mutually_exclusive' | 'one_of_required';
+  fields: string[];
+  message?: string;
+}
 
 export interface BaseFieldSpec {
   type: FieldType;
@@ -24,7 +38,7 @@ export interface BaseFieldSpec {
   /** API request body field name; defaults to the key in fields. */
   apiName?: string;
   default?: unknown;
-  choices?: readonly (string | number)[];
+  choices?: readonly (string | number | boolean)[];
   required?: boolean;
   min?: number;
   max?: number;
@@ -32,6 +46,8 @@ export interface BaseFieldSpec {
   maxLength?: number;
   minItems?: number;
   maxItems?: number;
+  pattern?: string;
+  conditions?: ConditionalConstraint[];
   validate?: (value: unknown) => string | null;
 }
 
@@ -40,6 +56,11 @@ export type ModelFieldSpec = BaseFieldSpec;
 export interface ModelSpecData {
   prompt: PromptSpec;
   fields: Record<string, ModelFieldSpec>;
+  apiModel?: string;
+  requirements?: ModelRequirement[];
+  normalize?: (opts: ModelGenOptions, raw: Record<string, unknown>) => ModelGenOptions;
+  validate?: (prompt: string, opts: ModelGenOptions) => string[];
+  promptMinLength?: (opts: ModelGenOptions) => number;
 }
 
 export interface ModelSchema {
@@ -50,6 +71,10 @@ export interface ModelSchema {
 }
 
 export type ModelGenOptions = Record<string, unknown> & { model: string };
+
+function isArrayField(field: ModelFieldSpec): boolean {
+  return ['stringArray', 'urlArray', 'boolArray', 'objectArray'].includes(field.type);
+}
 
 const collect = (value: string, previous: string[]): string[] => previous.concat([value]);
 
@@ -66,7 +91,7 @@ function rawKeyFromFlags(flags: string): string {
 
 function defaultForField(field: ModelFieldSpec): unknown {
   if (field.default !== undefined) return field.default;
-  if (field.type === 'stringArray' || field.type === 'urlArray') return [];
+  if (isArrayField(field)) return [];
   return undefined;
 }
 
@@ -111,8 +136,12 @@ function buildModelGenOptionsForFields(
     if (choices) option.choices(choices);
     const fallback = defaultForField(field);
     if (fallback !== undefined) option.default(fallback);
-    if (field.type === 'stringArray' || field.type === 'urlArray') option.argParser(collect);
+    if (isArrayField(field)) option.argParser(collect);
     options.push(option);
+    if (field.type === 'bool') {
+      const flag = field.flags.split(/[,\s]+/).find(part => part.startsWith('--'));
+      options.push(new Option(`--no-${flag!.slice(2)}`, `disable ${field.description}`));
+    }
   }
   return options;
 }
@@ -138,9 +167,15 @@ export function parseModelGenOptions(schema: ModelSchema, raw: Record<string, un
     if (field.type === 'integer' || field.type === 'float') {
       parsed[key] = value === undefined || value === null || value === '' ? undefined : Number(value);
     } else if (field.type === 'bool') {
-      parsed[key] = Boolean(value);
-    } else if (field.type === 'stringArray' || field.type === 'urlArray') {
-      parsed[key] = Array.isArray(value) ? value : [];
+      parsed[key] = value === 'true' ? true : value === 'false' ? false : value === undefined ? false : value;
+    } else if (isArrayField(field)) {
+      parsed[key] = Array.isArray(value) ? value.map(item => {
+        if (field.type === 'boolArray') return item === 'true' ? true : item === 'false' ? false : item;
+        if (field.type === 'objectArray') return parseJson(item);
+        return item;
+      }) : [];
+    } else if (field.type === 'object') {
+      parsed[key] = parseJson(value);
     } else if (typeof value === 'string') {
       const trimmed = value.trim();
       parsed[key] = trimmed.length > 0 ? trimmed : undefined;
@@ -148,7 +183,34 @@ export function parseModelGenOptions(schema: ModelSchema, raw: Record<string, un
       parsed[key] = value;
     }
   }
-  return parsed;
+  return modelSpec.normalize?.(parsed, raw) ?? parsed;
+}
+
+function compilePattern(pattern: string): RegExp {
+  return new RegExp(pattern.replace(/^\(\?s\)/, '').replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}'), pattern.startsWith('(?s)') ? 'us' : 'u');
+}
+
+function parseJson(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  try { return JSON.parse(value); } catch { return value; }
+}
+
+export function isEmptyValue(value: unknown): boolean {
+  return value === undefined || value === null || value === '' || (typeof value === 'string' && !value.trim())
+    || (Array.isArray(value) && !value.length);
+}
+
+function matchesCondition(rule: ConditionalConstraint['if'], values: Record<string, unknown>): boolean {
+  const value = values[rule.field];
+  const equal = (a: unknown, b: unknown) => a === b || (a != null && b != null && String(a) === String(b));
+  switch (rule.op) {
+    case 'eq': return equal(value, rule.value);
+    case 'neq': return !equal(value, rule.value);
+    case 'in': return Array.isArray(rule.value) && rule.value.some(item => equal(value, item));
+    case 'not_in': return Array.isArray(rule.value) && !rule.value.some(item => equal(value, item));
+    case 'empty': return isEmptyValue(value);
+    case 'not_empty': return !isEmptyValue(value);
+  }
 }
 
 function isValidUrl(value: string): boolean {
@@ -169,7 +231,7 @@ export function validateModelGen(
   const modelSpec = schema.models[opts.model];
   const effectiveSpec = modelSpec ?? schema.models[schema.defaultModel];
 
-  const minLength = effectiveSpec.prompt.minLength ?? 1;
+  const minLength = effectiveSpec.promptMinLength?.(opts) ?? effectiveSpec.prompt.minLength ?? 1;
   if (prompt.trim().length < minLength) errors.push('Prompt must not be empty');
   const maxLength = effectiveSpec.prompt.maxLength;
   if (maxLength !== undefined && prompt.length > maxLength) {
@@ -184,16 +246,21 @@ export function validateModelGen(
   for (const [key, field] of Object.entries(effectiveSpec.fields)) {
     const value = opts[key];
     const name = field.apiName ?? key;
-    const isEmpty = value === undefined
-      || value === null
-      || (typeof value === 'string' && value.trim().length === 0)
-      || (Array.isArray(value) && value.length === 0);
+    const isEmpty = isEmptyValue(value);
     if (field.required && isEmpty) errors.push(`${name} is required`);
     const choiceValues = Array.isArray(value) ? value : [value];
     const choices = field.choices?.map(String);
     if (choices && value !== undefined && choiceValues.some((item) => !choices.includes(String(item)))) {
       errors.push(`${key} must be one of: ${choices.join(', ')}`);
     }
+    if ((field.type === 'integer' || field.type === 'float') && value !== undefined
+      && (typeof value !== 'number' || !Number.isFinite(value) || (field.type === 'integer' && !Number.isInteger(value)))) {
+      errors.push(`${name} must be a finite ${field.type === 'integer' ? 'integer' : 'number'}`);
+    }
+    if (field.type === 'bool' && value !== undefined && typeof value !== 'boolean') errors.push(`${name} must be a boolean`);
+    if (field.type === 'boolArray' && Array.isArray(value) && value.some(item => typeof item !== 'boolean')) errors.push(`${name} must contain only booleans`);
+    if (field.type === 'object' && value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value))) errors.push(`${name} must be a JSON object`);
+    if (field.type === 'objectArray' && Array.isArray(value) && value.some(item => !item || typeof item !== 'object' || Array.isArray(item))) errors.push(`${name} must contain only JSON objects`);
     if (typeof value === 'number') {
       if (field.min !== undefined && value < field.min) errors.push(`${key} must be >= ${field.min}`);
       if (field.max !== undefined && value > field.max) errors.push(`${key} must be <= ${field.max}`);
@@ -209,7 +276,7 @@ export function validateModelGen(
     if (field.type === 'url' && typeof value === 'string' && !isValidUrl(value)) {
       errors.push(`${name} must be a valid URL`);
     }
-    if ((field.type === 'stringArray' || field.type === 'urlArray') && Array.isArray(value)) {
+    if (isArrayField(field) && Array.isArray(value)) {
       if (!isEmpty && field.minItems !== undefined && value.length < field.minItems) {
         errors.push(`Too few ${name}: min ${field.minItems}, got ${value.length}`);
       }
@@ -224,9 +291,27 @@ export function validateModelGen(
         }
       }
     }
+    if (field.pattern && typeof value === 'string' && !compilePattern(field.pattern).test(value)) errors.push(`${name} has an invalid format`);
+    for (const condition of field.conditions ?? []) {
+      if (!matchesCondition(condition.if, { ...opts, prompt })) continue;
+      const c = condition.constraints;
+      if (isEmpty && !c.array_min_length) continue;
+      const invalid = (!!c.array_min_length && isEmpty) || (c.enum_values && !(Array.isArray(value) ? value : [value]).every(item => c.enum_values!.map(String).includes(String(item))))
+        || (typeof value === 'number' && ((c.min !== undefined && value < c.min) || (c.max !== undefined && value > c.max)))
+        || (typeof value === 'string' && ((c.min_length !== undefined && value.length < c.min_length) || (c.max_length !== undefined && value.length > c.max_length)))
+        || (Array.isArray(value) && ((c.array_min_length !== undefined && value.length < c.array_min_length) || (c.array_max_length !== undefined && value.length > c.array_max_length)));
+      if (invalid || (c.regex && typeof value === 'string' && !compilePattern(c.regex).test(value))) errors.push(condition.message ?? `${name} is invalid for the selected options`);
+    }
     const customError = field.validate?.(value);
     if (customError) errors.push(customError);
   }
+  for (const rule of effectiveSpec.requirements ?? []) {
+    const present = rule.fields.filter(name => !isEmptyValue(name === 'prompt' ? prompt : opts[name]));
+    if ((rule.type === 'mutually_exclusive' && present.length > 1) || (rule.type === 'one_of_required' && !present.length)) {
+      errors.push(rule.message ?? `${rule.fields.join(', ')}: ${rule.type}`);
+    }
+  }
+  errors.push(...(effectiveSpec.validate?.(prompt, opts) ?? []));
   return errors;
 }
 
@@ -252,7 +337,7 @@ export function buildModelCreateRequest(
   opts: ModelGenOptions,
 ): Record<string, unknown> {
   const modelSpec = schema.models[opts.model] ?? schema.models[schema.defaultModel];
-  const body: Record<string, unknown> = { model: opts.model, prompt };
+  const body: Record<string, unknown> = { model: modelSpec.apiModel ?? opts.model, prompt };
   for (const [key, field] of Object.entries(modelSpec.fields)) {
     const value = opts[key];
     if (value === undefined) continue;

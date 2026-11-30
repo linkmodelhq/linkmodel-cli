@@ -214,7 +214,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.video_url": {
           "type": "string",
           "flags": "--extends-video-url <value>",
-          "description": "Video URL"
+          "description": "Video URL",
+          "pattern": "^(https://|gs://)[^\\x09-\\x0D\\x20]+$"
         },
         "extends.videos": {
           "type": "stringArray",
@@ -223,9 +224,13 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "maxItems": 10
         },
         "image_is_base64": {
-          "type": "stringArray",
+          "type": "boolArray",
           "flags": "--image-is-base64 <value...>",
           "description": "Reference image encoding",
+          "choices": [
+            false,
+            true
+          ],
           "maxItems": 14
         },
         "images": {
@@ -296,7 +301,41 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Video references",
           "maxItems": 10
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "videos",
+            "extends.video_mime_type"
+          ],
+          "message": "Use top-level videos or legacy extends video inputs, not both."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "extends.video_url",
+            "extends.videos"
+          ],
+          "message": "Use video_url or videos, not both."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "videos",
+            "extends.video_url"
+          ],
+          "message": "Use top-level videos or legacy extends video inputs, not both."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "videos",
+            "extends.videos"
+          ],
+          "message": "Use top-level videos or legacy extends video inputs, not both."
+        }
+      ]
     },
     "gpt-image-2": {
       "prompt": {
@@ -417,7 +456,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "1792x1008",
             "960x1280",
             "auto"
-          ]
+          ],
+          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
         }
       }
     },
@@ -481,7 +521,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "1792x1008",
             "960x1280",
             "auto"
-          ]
+          ],
+          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
         }
       }
     },
@@ -499,6 +540,26 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "auto",
             "opaque",
             "transparent"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "in",
+                "value": [
+                  "jpeg",
+                  "gif",
+                  "svg"
+                ]
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto",
+                  "opaque"
+                ]
+              },
+              "message": "transparent background requires png or webp"
+            }
           ]
         },
         "complexity": {
@@ -514,7 +575,30 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.markup": {
           "type": "string",
           "flags": "--extends-edit-markup <value>",
-          "description": "Edit markup"
+          "description": "Edit markup",
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "markup requires at least one input image"
+            },
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "svg does not support markup"
+            }
+          ]
         },
         "extends.edit.markup_is_base64": {
           "type": "bool",
@@ -524,7 +608,33 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.mask": {
           "type": "string",
           "flags": "--extends-edit-mask <value>",
-          "description": "Edit mask"
+          "description": "Edit mask",
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "mask requires at least one input image"
+            },
+            {
+              "if": {
+                "field": "output_format",
+                "op": "in",
+                "value": [
+                  "gif",
+                  "svg"
+                ]
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "gif and svg do not support mask"
+            }
+          ]
         },
         "extends.edit.mask_is_base64": {
           "type": "bool",
@@ -536,20 +646,59 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "flags": "--frame-count <value>",
           "description": "GIF frame count",
           "min": 2,
-          "max": 16
+          "max": 16,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "neq",
+                "value": "gif"
+              },
+              "constraints": {
+                "max": 0
+              },
+              "message": "frame_count is only supported with gif"
+            }
+          ]
         },
         "frame_duration_ms": {
           "type": "integer",
           "flags": "--frame-duration-ms <value>",
           "description": "GIF frame duration (ms)",
-          "min": 20
+          "min": 20,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "neq",
+                "value": "gif"
+              },
+              "constraints": {
+                "max": 0
+              },
+              "message": "frame_duration_ms is only supported with gif"
+            }
+          ]
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
           "minItems": 1,
-          "maxItems": 14
+          "maxItems": 14,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "array_max_length": 0
+              },
+              "message": "svg is text-to-image only; input images are not supported"
+            }
+          ]
         },
         "max_images": {
           "type": "integer",
@@ -557,14 +706,43 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Number of images",
           "default": 1,
           "min": 1,
-          "max": 10
+          "max": 10,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "max": 1
+              },
+              "message": "svg requires max_images=1"
+            }
+          ]
         },
         "output_compression": {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "Output compression",
           "min": 0,
-          "max": 100
+          "max": 100,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "not_in",
+                "value": [
+                  "jpeg",
+                  "webp"
+                ]
+              },
+              "constraints": {
+                "max": -1
+              },
+              "message": "output_compression is only supported with jpeg or webp"
+            }
+          ]
         },
         "output_format": {
           "type": "string",
@@ -575,6 +753,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "gif",
             "jpeg",
             "png",
+            "svg",
             "webp"
           ]
         },
@@ -594,9 +773,44 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size"
+          "description": "Size",
+          "default": "auto",
+          "pattern": "^(auto|[0-9]+[xX][0-9]+)$",
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "gif"
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto"
+                ]
+              },
+              "message": "GIF currently supports only size=auto when size is provided"
+            }
+          ]
+        },
+        "svg.model": {
+          "type": "string",
+          "flags": "--svg-model <value>",
+          "description": "SVG author model",
+          "choices": [
+            "gpt-6.1-sol"
+          ]
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "extends.edit.mask",
+            "extends.edit.markup"
+          ],
+          "message": "mask and markup are mutually exclusive"
+        }
+      ]
     },
     "gpt-image-2.6-sunburst": {
       "prompt": {
@@ -612,6 +826,26 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "auto",
             "opaque",
             "transparent"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "in",
+                "value": [
+                  "jpeg",
+                  "gif",
+                  "svg"
+                ]
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto",
+                  "opaque"
+                ]
+              },
+              "message": "transparent background requires png or webp"
+            }
           ]
         },
         "complexity": {
@@ -627,7 +861,30 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.markup": {
           "type": "string",
           "flags": "--extends-edit-markup <value>",
-          "description": "Edit markup"
+          "description": "Edit markup",
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "markup requires at least one input image"
+            },
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "svg does not support markup"
+            }
+          ]
         },
         "extends.edit.markup_is_base64": {
           "type": "bool",
@@ -637,7 +894,33 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.mask": {
           "type": "string",
           "flags": "--extends-edit-mask <value>",
-          "description": "Edit mask"
+          "description": "Edit mask",
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "mask requires at least one input image"
+            },
+            {
+              "if": {
+                "field": "output_format",
+                "op": "in",
+                "value": [
+                  "gif",
+                  "svg"
+                ]
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "gif and svg do not support mask"
+            }
+          ]
         },
         "extends.edit.mask_is_base64": {
           "type": "bool",
@@ -649,20 +932,59 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "flags": "--frame-count <value>",
           "description": "GIF frame count",
           "min": 2,
-          "max": 16
+          "max": 16,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "neq",
+                "value": "gif"
+              },
+              "constraints": {
+                "max": 0
+              },
+              "message": "frame_count is only supported with gif"
+            }
+          ]
         },
         "frame_duration_ms": {
           "type": "integer",
           "flags": "--frame-duration-ms <value>",
           "description": "GIF frame duration (ms)",
-          "min": 20
+          "min": 20,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "neq",
+                "value": "gif"
+              },
+              "constraints": {
+                "max": 0
+              },
+              "message": "frame_duration_ms is only supported with gif"
+            }
+          ]
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
           "minItems": 1,
-          "maxItems": 14
+          "maxItems": 14,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "array_max_length": 0
+              },
+              "message": "svg is text-to-image only; input images are not supported"
+            }
+          ]
         },
         "max_images": {
           "type": "integer",
@@ -670,14 +992,43 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Number of images",
           "default": 1,
           "min": 1,
-          "max": 10
+          "max": 10,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "svg"
+              },
+              "constraints": {
+                "max": 1
+              },
+              "message": "svg requires max_images=1"
+            }
+          ]
         },
         "output_compression": {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "Output compression",
           "min": 0,
-          "max": 100
+          "max": 100,
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "not_in",
+                "value": [
+                  "jpeg",
+                  "webp"
+                ]
+              },
+              "constraints": {
+                "max": -1
+              },
+              "message": "output_compression is only supported with jpeg or webp"
+            }
+          ]
         },
         "output_format": {
           "type": "string",
@@ -688,6 +1039,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "gif",
             "jpeg",
             "png",
+            "svg",
             "webp"
           ]
         },
@@ -707,9 +1059,44 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size"
+          "description": "Size",
+          "default": "auto",
+          "pattern": "^(auto|[0-9]+[xX][0-9]+)$",
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "gif"
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto"
+                ]
+              },
+              "message": "GIF currently supports only size=auto when size is provided"
+            }
+          ]
+        },
+        "svg.model": {
+          "type": "string",
+          "flags": "--svg-model <value>",
+          "description": "SVG author model",
+          "choices": [
+            "gpt-6.1-sol"
+          ]
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "extends.edit.mask",
+            "extends.edit.markup"
+          ],
+          "message": "mask and markup are mutually exclusive"
+        }
+      ]
     },
     "grok-imagine-image-2.0": {
       "prompt": {
@@ -734,7 +1121,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "maxItems": 3
         },
         "max_images": {
-          "type": "string",
+          "type": "integer",
           "flags": "--max-images <value>",
           "description": "Number of output images",
           "default": 1,
@@ -769,6 +1156,225 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "9x16",
             "9x19.5",
             "9x20"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "size is not allowed for image editing; omit this field"
+            }
+          ]
+        }
+      }
+    },
+    "kling-image-4.0": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "fields": {
+        "extends.kling.long_image": {
+          "type": "bool",
+          "flags": "--extends-kling-long-image",
+          "description": "Long image",
+          "default": false
+        },
+        "extends.kling.settings.length": {
+          "type": "string",
+          "flags": "--extends-kling-settings-length <value>",
+          "description": "Page length",
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.settings.skill",
+                "op": "eq",
+                "value": "ecommerce"
+              },
+              "constraints": {
+                "enum_values": [
+                  "long",
+                  "medium",
+                  "short"
+                ]
+              }
+            }
+          ]
+        },
+        "extends.kling.settings.resolution": {
+          "type": "string",
+          "flags": "--extends-kling-settings-resolution <value>",
+          "description": "Long image resolution",
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.long_image",
+                "op": "eq",
+                "value": true
+              },
+              "constraints": {
+                "enum_values": [
+                  "1K",
+                  "2K"
+                ]
+              }
+            }
+          ]
+        },
+        "extends.kling.settings.skill": {
+          "type": "string",
+          "flags": "--extends-kling-settings-skill <value>",
+          "description": "Long image type",
+          "default": "webpage",
+          "conditions": [
+            {
+              "if": {
+                "field": "images",
+                "op": "empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "webpage"
+                ]
+              }
+            },
+            {
+              "if": {
+                "field": "images",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "ecommerce",
+                  "webpage"
+                ]
+              }
+            }
+          ]
+        },
+        "extends.kling.style_image_index": {
+          "type": "integer",
+          "flags": "--extends-kling-style-image-index <value>",
+          "description": "Style reference image number",
+          "min": 1,
+          "max": 2,
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.settings.skill",
+                "op": "eq",
+                "value": "webpage"
+              },
+              "constraints": {
+                "enum_values": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        "extends.kling.subject_image_index": {
+          "type": "integer",
+          "flags": "--extends-kling-subject-image-index <value>",
+          "description": "Subject reference image number",
+          "min": 1,
+          "max": 2,
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.settings.skill",
+                "op": "eq",
+                "value": "webpage"
+              },
+              "constraints": {
+                "enum_values": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 10
+        },
+        "max_images": {
+          "type": "integer",
+          "flags": "--max-images <value>",
+          "description": "Image count",
+          "default": 1,
+          "choices": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "min": 1,
+          "max": 9
+        },
+        "quality": {
+          "type": "string",
+          "flags": "--quality <value>",
+          "description": "Resolution",
+          "default": "2K",
+          "pattern": "^([Aa][Uu][Tt][Oo]|[248][Kk])$",
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.long_image",
+                "op": "eq",
+                "value": false
+              },
+              "constraints": {
+                "enum_values": [
+                  "2K",
+                  "4K",
+                  "8K"
+                ]
+              }
+            }
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "auto",
+          "pattern": "^(auto|1[x:]1|3[x:]2|2[x:]3|3[x:]4|4[x:]3|9[x:]16|16[x:]9|21[x:]9)$",
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.kling.long_image",
+                "op": "eq",
+                "value": false
+              },
+              "constraints": {
+                "enum_values": [
+                  "16x9",
+                  "1x1",
+                  "21x9",
+                  "2x3",
+                  "3x2",
+                  "3x4",
+                  "4x3",
+                  "9x16",
+                  "auto"
+                ]
+              }
+            }
           ]
         }
       }
@@ -987,7 +1593,31 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "images",
-          "maxItems": 10
+          "maxItems": 10,
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.layer_decomposition",
+                "op": "eq",
+                "value": true
+              },
+              "constraints": {
+                "array_min_length": 1,
+                "array_max_length": 1
+              }
+            },
+            {
+              "if": {
+                "field": "background",
+                "op": "eq",
+                "value": "transparent"
+              },
+              "constraints": {
+                "array_min_length": 1,
+                "array_max_length": 1
+              }
+            }
+          ]
         },
         "max_images": {
           "type": "integer",
@@ -1008,6 +1638,20 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             "jpeg",
             "png"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "background",
+                "op": "eq",
+                "value": "transparent"
+              },
+              "constraints": {
+                "enum_values": [
+                  "png"
+                ]
+              }
+            }
           ]
         },
         "quality": {
@@ -1022,7 +1666,22 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "size"
+          "description": "size",
+          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$",
+          "conditions": [
+            {
+              "if": {
+                "field": "extends.layer_decomposition",
+                "op": "eq",
+                "value": true
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto"
+                ]
+              }
+            }
+          ]
         },
         "watermark": {
           "type": "bool",
@@ -1030,13 +1689,137 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "watermark"
         }
       }
+    },
+    "seedream-5.5": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "fields": {
+        "extends.layer_decomposition": {
+          "type": "bool",
+          "flags": "--extends-layer-decomposition",
+          "description": "Layer decomposition",
+          "default": false
+        },
+        "extends.layer_decomposition_options.max_images": {
+          "type": "integer",
+          "flags": "--extends-layer-decomposition-options-max-images <value>",
+          "description": "Maximum layers including background",
+          "default": 30,
+          "min": 2,
+          "max": 100
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 10
+        },
+        "max_images": {
+          "type": "integer",
+          "flags": "--max-images <value>",
+          "description": "Max images",
+          "default": 1,
+          "min": 1,
+          "max": 1
+        },
+        "quality": {
+          "type": "string",
+          "flags": "--quality <value>",
+          "description": "Quality",
+          "default": "2K",
+          "choices": [
+            "1.5K",
+            "1K",
+            "2K"
+          ]
+        }
+      }
     }
   }
 };
 
 export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
-  "defaultModel": "kling-v3",
+  "defaultModel": "kling-3.0",
   "models": {
+    "gemini-omni-1.2-flash": {
+      "prompt": {
+        "minLength": 1
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": 5,
+          "min": 3,
+          "max": 15
+        },
+        "extends.omni.task": {
+          "type": "string",
+          "flags": "--extends-omni-task <value>",
+          "description": "Task mode",
+          "choices": [
+            "edit",
+            "extend",
+            "image_to_video",
+            "reference_to_video",
+            "text_to_video",
+            "upscale"
+          ]
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame"
+        },
+        "image_list": {
+          "type": "stringArray",
+          "flags": "--image-list <value...>",
+          "description": "Reference images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "720P",
+          "choices": [
+            "1080P",
+            "360P",
+            "4K",
+            "720P"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "flags": "--seed <value>",
+          "description": "Seed"
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "16x9",
+          "choices": [
+            "16x9",
+            "9x16"
+          ]
+        },
+        "video_list": {
+          "type": "stringArray",
+          "flags": "--video-list <value...>",
+          "description": "Videos",
+          "maxItems": 3
+        }
+      }
+    },
     "gemini-omni-flash-preview": {
       "prompt": {
         "minLength": 1
@@ -1050,7 +1833,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "image_list": {
           "type": "stringArray",
           "flags": "--image-list <value...>",
-          "description": "image_list"
+          "description": "image_list",
+          "conditions": [
+            {
+              "if": {
+                "field": "videos",
+                "op": "empty"
+              },
+              "constraints": {
+                "array_max_length": 10
+              },
+              "message": "Image-to-video supports at most 10 input images"
+            }
+          ]
         },
         "resolution": {
           "type": "string",
@@ -1119,7 +1914,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       }
     },
-    "kling-v3": {
+    "kling-3.0": {
       "prompt": {
         "minLength": 1,
         "maxLength": 2500
@@ -1181,7 +1976,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "flags": "--resolution <value>",
           "description": "Resolution",
           "default": "720P",
-          "required": true,
           "choices": [
             "1080P",
             "720P"
@@ -1200,11 +1994,104 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       }
     },
-    "Kling4.0": {
+    "kling-4.0": {
       "prompt": {
-        "minLength": 1
+        "minLength": 0,
+        "maxLength": 5000
       },
-      "fields": {}
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": 5,
+          "choices": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "min": 3,
+          "max": 30
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "Reference images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "720P",
+          "choices": [
+            "1080P",
+            "720P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "9x16"
+          ]
+        },
+        "videos": {
+          "type": "stringArray",
+          "flags": "--videos <value...>",
+          "description": "Reference videos",
+          "maxItems": 5
+        }
+      },
+      "requirements": [
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image"
+          ],
+          "message": "prompt or first_frame_image is required"
+        }
+      ]
     },
     "MiniMax-H3": {
       "prompt": {
@@ -1278,7 +2165,73 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Reference Videos",
           "maxItems": 3
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audio_url"
+          ],
+          "message": "first_frame_image cannot be used with reference audio"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audio_url"
+          ],
+          "message": "last_frame_image cannot be used with reference audio"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "first_frame_image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "last_frame_image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "first_frame_image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "first_frame_image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "last_frame_image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "last_frame_image cannot be used with reference videos"
+        }
+      ]
     },
     "MiniMax-Hailuo-02": {
       "prompt": {
@@ -1294,6 +2247,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             6,
             10
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "resolution",
+                "op": "eq",
+                "value": "1080P"
+              },
+              "constraints": {
+                "enum_values": [
+                  6
+                ]
+              },
+              "message": "1080P resolution only supports 6 seconds duration"
+            }
           ]
         },
         "first_frame_image": {
@@ -1313,8 +2281,49 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "default": "768P",
           "choices": [
             "1080P",
-            "512P",
             "768P"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "first_frame_image",
+                "op": "empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "1080P",
+                  "768P"
+                ]
+              },
+              "message": "512P resolution requires first_frame_image to be provided"
+            },
+            {
+              "if": {
+                "field": "last_frame_image",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "1080P",
+                  "768P"
+                ]
+              },
+              "message": "last_frame_image only supports 768P and 1080P resolution"
+            },
+            {
+              "if": {
+                "field": "duration",
+                "op": "eq",
+                "value": "10"
+              },
+              "constraints": {
+                "enum_values": [
+                  "512P",
+                  "768P"
+                ]
+              },
+              "message": "10 seconds duration only supports 512P and 768P resolution"
+            }
           ]
         }
       }
@@ -1333,6 +2342,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             6,
             10
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "resolution",
+                "op": "eq",
+                "value": "1080P"
+              },
+              "constraints": {
+                "enum_values": [
+                  6
+                ]
+              },
+              "message": "1080P resolution only supports 6 seconds duration"
+            }
           ]
         },
         "first_frame_image": {
@@ -1348,6 +2372,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             "1080P",
             "768P"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "duration",
+                "op": "eq",
+                "value": 10
+              },
+              "constraints": {
+                "enum_values": [
+                  "768P"
+                ]
+              },
+              "message": "10 seconds duration only supports 768P resolution"
+            }
           ]
         }
       }
@@ -1385,6 +2424,12 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             15
           ]
         },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
@@ -1409,22 +2454,22 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             "1080P",
             "480P",
-            "4K",
             "720P"
           ]
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size",
-          "default": "16x9",
+          "description": "Aspect ratio",
+          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
             "21x9",
             "3x4",
             "4x3",
-            "9x16"
+            "9x16",
+            "adaptive"
           ]
         },
         "videos": {
@@ -1520,7 +2565,57 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Reference videos",
           "maxItems": 3
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        }
+      ]
     },
     "seedance-2-0-mini": {
       "prompt": {
@@ -1607,11 +2702,61 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Reference videos",
           "maxItems": 3
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "videos",
+            "first_frame_image"
+          ],
+          "message": "Reference videos cannot be used with first frame image"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "videos",
+            "last_frame_image"
+          ],
+          "message": "Reference videos cannot be used with last frame image"
+        }
+      ]
     },
     "seedance-2-5": {
       "prompt": {
-        "minLength": 1
+        "minLength": 0
       },
       "fields": {
         "audios": {
@@ -1656,6 +2801,12 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             30
           ]
         },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
@@ -1680,6 +2831,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "choices": [
             "1080P",
             "480P",
+            "4K",
             "720P"
           ]
         },
@@ -1687,7 +2839,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "16x9",
+          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -1704,7 +2856,171 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Videos",
           "maxItems": 10
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image",
+            "image_list",
+            "video_list"
+          ],
+          "message": "prompt or reference media is required"
+        }
+      ]
+    },
+    "seedance-2-5-flash": {
+      "prompt": {
+        "minLength": 1
+      },
+      "fields": {
+        "audios": {
+          "type": "stringArray",
+          "flags": "--audios <value...>",
+          "description": "Reference Audio",
+          "maxItems": 5
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": -1,
+          "choices": [
+            -1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First Frame"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "Reference Images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last Frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "720P",
+          "choices": [
+            "480P",
+            "720P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "stringArray",
+          "flags": "--videos <value...>",
+          "description": "Reference Videos",
+          "maxItems": 5
+        }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        }
+      ]
     },
     "wan2.6": {
       "prompt": {
@@ -1809,12 +3125,32 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
-          "description": "First frame image URL"
+          "description": "First frame image URL",
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
+        },
+        "images": {
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Reference images",
+          "maxItems": 10
         },
         "last_frame_image": {
           "type": "string",
           "flags": "--last-frame-image <value>",
-          "description": "Last frame image URL (optional)"
+          "description": "Last frame image URL (optional)",
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)",
+          "conditions": [
+            {
+              "if": {
+                "field": "first_frame_image",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "A last frame requires a first frame."
+            }
+          ]
         },
         "resolution": {
           "type": "string",
@@ -1848,6 +3184,145 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "9x16",
             "adaptive"
           ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Reference videos",
+          "maxItems": 5
+        }
+      }
+    },
+    "wan3.0-video-prime": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": 5,
+          "choices": [
+            -1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "extends.prompt_extend": {
+          "type": "bool",
+          "flags": "--extends-prompt-extend",
+          "description": "Enhance prompt",
+          "default": true
+        },
+        "extends.watermark": {
+          "type": "bool",
+          "flags": "--extends-watermark",
+          "description": "Add watermark",
+          "default": false
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame image URL",
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
+        },
+        "images": {
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Reference images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame image URL (optional)",
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)",
+          "conditions": [
+            {
+              "if": {
+                "field": "first_frame_image",
+                "op": "empty"
+              },
+              "constraints": {
+                "max_length": 0
+              },
+              "message": "A last frame requires a first frame."
+            }
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "1080P",
+          "choices": [
+            "1080P",
+            "480P",
+            "720P"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "flags": "--seed <value>",
+          "description": "Seed",
+          "default": -1,
+          "min": -1,
+          "max": 2147483647
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Reference videos",
+          "maxItems": 5
         }
       }
     }

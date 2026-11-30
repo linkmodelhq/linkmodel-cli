@@ -26,13 +26,20 @@ function fieldType(field: UpstreamField): ModelFieldSpec['type'] {
   const itemFormat = typeof constraints.item_format === 'string' ? constraints.item_format : field.item_format;
   const format = typeof constraints.format === 'string' ? constraints.format : field.format;
   switch (field.type) {
+    case 'integer':
     case 'int': return 'integer';
+    case 'number':
     case 'float': return 'float';
+    case 'boolean':
     case 'bool': return 'bool';
-    case 'array': return itemFormat === 'url' ? 'urlArray' : 'stringArray';
+    case 'array': {
+      const values = field.enum_values ?? constraints.enum_values;
+      if (Array.isArray(values) && values.length && values.every(value => typeof value === 'boolean')) return 'boolArray';
+      return itemFormat === 'url' ? 'urlArray' : 'stringArray';
+    }
     case 'object': return 'object';
     case 'string': return format === 'url' ? 'url' : 'string';
-    default: return 'string';
+    default: throw new Error(`Unsupported upstream field type: ${field.type}`);
   }
 }
 
@@ -41,7 +48,7 @@ function fieldFlags(name: string, type: ModelFieldSpec['type']): string {
   if (type === 'bool') return flag;
   if (type === 'url') return `${flag} <url>`;
   if (type === 'urlArray') return `${flag} <url...>`;
-  if (type === 'stringArray') return `${flag} <value...>`;
+  if (type === 'stringArray' || type === 'boolArray') return `${flag} <value...>`;
   return `${flag} <value>`;
 }
 
@@ -55,9 +62,9 @@ function numberValue(field: UpstreamField, names: string[]): number | undefined 
   return undefined;
 }
 
-function choices(field: UpstreamField): readonly (string | number)[] | undefined {
+function choices(field: UpstreamField): readonly (string | number | boolean)[] | undefined {
   const values = field.enum_values ?? field.constraints?.enum_values ?? field.enum ?? field.choices;
-  if (!Array.isArray(values) || !values.every((value) => typeof value === 'string' || typeof value === 'number')) return undefined;
+  if (!Array.isArray(values) || !values.every((value) => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')) return undefined;
   return values;
 }
 
@@ -75,10 +82,13 @@ function fieldDescription(field: UpstreamField): string {
 function toFieldSpec(field: UpstreamField): ModelFieldSpec {
   const type = fieldType(field);
   const fallback = defaultValue(field);
+  const pattern = field.constraints?.regex ?? field.regex;
   return {
     type,
     flags: fieldFlags(field.name, type),
     description: fieldDescription(field),
+    ...(typeof pattern === 'string' ? { pattern: pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}') } : {}),
+    ...(field.conditional_constraints?.length ? { conditions: field.conditional_constraints } : {}),
     ...(fallback !== undefined ? { default: fallback } : {}),
     ...(field.required === true ? { required: true } : {}),
     ...(choices(field) ? { choices: choices(field) } : {}),
@@ -120,13 +130,13 @@ export function toModelSchema(
   schemas: SchemaByModel,
 ): ModelSchema {
   const selected = models.filter((model) => modelSupportsMode(model, mode)).sort((a, b) => a.name.localeCompare(b.name));
-  const defaultName = mode === 'image' ? 'gpt-image-2' : 'kling-v3';
+  const defaultName = mode === 'image' ? 'gpt-image-2' : 'kling-3.0';
   const defaultModel = selected.some((model) => model.name === defaultName) ? defaultName : selected[0]?.name ?? defaultName;
   return {
     defaultModel,
     models: Object.fromEntries(selected.map((model) => {
       const fields = fieldsForSchema(schemas[model.name]);
-      return [model.name, { prompt: promptSpec(fields), fields: fieldsForModel(schemas[model.name]) }];
+      return [model.name, { prompt: { ...promptSpec(fields), ...(schemas[model.name]?.requirements?.some(rule => rule.type === 'one_of_required' && rule.fields.includes('prompt')) ? { minLength: 0 } : {}) }, fields: fieldsForModel(schemas[model.name]), ...(schemas[model.name]?.requirements?.length ? { requirements: schemas[model.name].requirements } : {}) }];
     })),
   };
 }

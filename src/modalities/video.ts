@@ -1,7 +1,8 @@
+import { withVideoCompatibility } from './model-compatibility.js';
 /**
  * video modality: POST /videos/generations + GET /videos/generations/{task_id}.
  *
- * Default model: kling-v3.
+ * Default model: kling-3.0.
  * Artifacts: after successful query, read file_url with output_videos fallback. Infer extension from video MIME and fall back to .mp4.
  */
 
@@ -19,7 +20,7 @@ import {
   type ModelSchema,
 } from './model-schema.js';
 
-const DEFAULT_MODEL = 'kling-v3';
+const DEFAULT_MODEL = 'kling-3.0';
 const DURATIONS = ['4', '5', '6', '7', '8', '9', '10', '11', '12', '13'] as const;
 const RESOLUTIONS = ['480P', '720P'] as const;
 const SIZES = ['16x9', '1x1', '21x9', '3x4', '4x3', '9x16'] as const;
@@ -40,7 +41,7 @@ const {
   ...seedance20GeneratedFields
 } = GENERATED_VIDEO_MODEL_SCHEMA.models['seedance-2-0'].fields;
 
-export const VIDEO_MODEL_SCHEMA: ModelSchema = {
+export const VIDEO_MODEL_SCHEMA: ModelSchema = withVideoCompatibility({
   ...GENERATED_VIDEO_MODEL_SCHEMA,
   defaultModel: DEFAULT_MODEL,
   models: {
@@ -97,7 +98,7 @@ export const VIDEO_MODEL_SCHEMA: ModelSchema = {
       },
     },
   },
-};
+});
 
 const EXT_BY_MIME: Record<string, string> = {
   'video/mp4': '.mp4',

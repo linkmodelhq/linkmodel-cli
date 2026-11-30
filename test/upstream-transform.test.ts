@@ -68,3 +68,26 @@ test('transforms dotted video fields into raw CLI flags', () => {
   });
   assert.equal(schema.models['kling-v3'].fields.first_frame_image.flags, '--first-frame-image <url>');
 });
+
+test('canonical field types, conditional constraints, and media alternatives survive transformation', () => {
+  const schema = toModelSchema('video', [{ name: 'kling-3.0', mode_type: 'video' }], {
+    'kling-3.0': {
+      fields: [
+        { name: 'prompt', type: 'string' },
+        { name: 'first_frame_image', type: 'string', format: 'url' },
+        { name: 'duration', type: 'integer', constraints: { min: 3, max: 30 } },
+        { name: 'audio', type: 'boolean', default: true },
+        { name: 'encoding', type: 'array', enum_values: [false, true] },
+        { name: 'size', type: 'string', conditional_constraints: [{ if: { field: 'first_frame_image', op: 'not_empty' }, constraints: { max_length: 0 } }] },
+      ],
+      requirements: [{ type: 'one_of_required', fields: ['prompt', 'first_frame_image'] }],
+    },
+  });
+  assert.equal(schema.defaultModel, 'kling-3.0');
+  assert.equal(schema.models['kling-3.0'].fields.duration.type, 'integer');
+  assert.equal(schema.models['kling-3.0'].fields.audio.type, 'bool');
+  assert.equal(schema.models['kling-3.0'].fields.encoding.type, 'boolArray');
+  assert.equal(schema.models['kling-3.0'].fields.size.conditions?.length, 1);
+  assert.equal(schema.models['kling-3.0'].prompt.minLength, 0);
+  assert.equal(schema.models['kling-3.0'].requirements?.length, 1);
+});

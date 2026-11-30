@@ -1,3 +1,4 @@
+import { withImageCompatibility } from './model-compatibility.js';
 /**
  * image modality: the first ModalitySpec implementation.
  *
@@ -80,7 +81,7 @@ const MAX_IMAGES = 10;
 const DEFAULT_MODEL = 'gpt-image-2';
 export type ImageGenOptions = ModelGenOptions;
 
-export const IMAGE_MODEL_SCHEMA: ModelSchema = {
+export const IMAGE_MODEL_SCHEMA: ModelSchema = withImageCompatibility({
   ...GENERATED_IMAGE_MODEL_SCHEMA,
   models: {
     ...GENERATED_IMAGE_MODEL_SCHEMA.models,
@@ -119,9 +120,10 @@ export const IMAGE_MODEL_SCHEMA: ModelSchema = {
       },
     },
   },
-};
+});
 
 const EXT_BY_MIME: Record<string, string> = {
+  'image/svg+xml': '.svg',
   'image/png': '.png',
   'image/jpeg': '.jpg',
   'image/webp': '.webp',
@@ -129,7 +131,7 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/avif': '.avif',
 };
 
-const KNOWN_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
+const KNOWN_EXTS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
 
 /** Image extension inference: Content-Type first, then URL path extension, then .png fallback. */
 export function resolveImageExtension(url: string, contentType: string | null): string {

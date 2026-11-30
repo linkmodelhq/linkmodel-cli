@@ -146,7 +146,7 @@ lkm --help
 lkm doctor --json
 lkm auth status --json
 lkm models list --json
-lkm models show kling-v3 --json
+lkm models show kling-3.0 --json
 ```
 
 ## 4. Generation Examples

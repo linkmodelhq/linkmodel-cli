@@ -116,7 +116,7 @@ export async function run(argv: string[]): Promise<number> {
     const gen = group
       .command('gen')
       .description(spec.genDescription)
-      .argument('<prompt>', 'prompt text')
+      .argument('[prompt]', 'prompt text (optional for supported media-only modes)', '')
       // Shared options are identical for every modality.
       .option('-o, --out <dir>', 'download directory', '.')
       .option('--no-wait', 'create the task, print task_id, and exit')
@@ -134,9 +134,15 @@ export async function run(argv: string[]): Promise<number> {
       spec.genOptionsForModel ? spec.genOptionsForModel(selectedModel ?? '') : spec.genOptions;
     for (const opt of genOptions) gen.addOption(opt);
     gen.action(async (prompt: string, opts: Record<string, unknown>) => {
+      // Preserve defaults in help, but let the selected model apply conditional defaults.
+      const raw = { ...opts };
+      for (const option of genOptions) {
+        const key = option.attributeName();
+        if (key !== 'model' && gen.getOptionValueSource(key) === 'default') delete raw[key];
+      }
       exitCode = await runGen(
         prompt,
-        opts as SharedGenOptions & Record<string, unknown>,
+        raw as SharedGenOptions & Record<string, unknown>,
         spec,
       );
     });
