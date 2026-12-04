@@ -57,7 +57,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     const body = JSON.parse(await readBody(req));
     const { prompt } = body;
     if (prompt === 'seedream-case') {
-      if (body.model !== 'seedream-4.5' || body.max_images !== 2) {
+      if (body.model !== 'MiniMax-H3-Image' || body.max_images !== 1) {
         return sendJson(res, 400, {
           code: 400,
           msg: `unexpected seedream body: ${JSON.stringify(body)}`,
@@ -407,15 +407,15 @@ test('Implicit gen within a modality group:lkm video "<prompt>" ≡ lkm video ge
   assert.equal(implicit.stdout.trim(), 'video-ok');
 });
 
-test('generated image model option:seedream-4.5 --max-images sends max_images', async () => {
+test('generated image model option:MiniMax-H3-Image --max-images sends max_images', async () => {
   const r = await runCli([
     'image',
     'gen',
     'seedream-case',
     '-m',
-    'seedream-4.5',
+    'MiniMax-H3-Image',
     '--max-images',
-    '2',
+    '1',
     '--no-wait',
   ]);
   assert.equal(r.code, 0, r.stderr);
@@ -454,14 +454,14 @@ test('system default video model:uses kling-3.0 when no config and no -m are pro
 
 test('config default-image-model:uses configured model and registers its model-specific options when -m is omitted', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-home-'));
-  const set = await runCli(['config', 'set', 'default-image-model', 'seedream-4.5'], { HOME: home });
+  const set = await runCli(['config', 'set', 'default-image-model', 'MiniMax-H3-Image'], { HOME: home });
   assert.equal(set.code, 0, set.stderr);
   const r = await runCli([
     'image',
     'gen',
     'seedream-case',
     '--max-images',
-    '2',
+    '1',
     '--no-wait',
   ], { HOME: home });
   assert.equal(r.code, 0, r.stderr);
@@ -955,17 +955,17 @@ test('config get fully masks short keys without revealing fragments', async () =
 test('config list / get <name> reads default models and keeps api-key masked', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-home-'));
   await runCli(['config', 'set', 'api-key', 'sk-testkey1234567890'], { HOME: home });
-  await runCli(['config', 'set', 'default-image-model', 'seedream-4.5'], { HOME: home });
+  await runCli(['config', 'set', 'default-image-model', 'MiniMax-H3-Image'], { HOME: home });
   await runCli(['config', 'set', 'default-video-model', 'kling-3.0'], { HOME: home });
 
   const image = await runCli(['config', 'get', 'default-image-model'], { HOME: home });
   assert.equal(image.code, 0, image.stderr);
-  assert.equal(image.stdout.trim(), 'seedream-4.5');
+  assert.equal(image.stdout.trim(), 'MiniMax-H3-Image');
 
   const list = await runCli(['config', 'list', '--json'], { HOME: home });
   assert.equal(list.code, 0, list.stderr);
   const payload = JSON.parse(list.stdout.trim());
   assert.equal(payload.api_key, 'sk-test…7890');
-  assert.equal(payload.default_image_model, 'seedream-4.5');
+  assert.equal(payload.default_image_model, 'MiniMax-H3-Image');
   assert.equal(payload.default_video_model, 'kling-3.0');
 });

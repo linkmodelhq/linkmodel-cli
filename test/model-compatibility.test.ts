@@ -108,3 +108,41 @@ test('every built-in model has usable defaults and every generated pattern compi
     }
   }
 });
+
+test('MiniMax H3 Image accepts upstream aspect ratios and rejects malformed sizes', () => {
+  for (const size of ['1x1', '\u0085+01 X 2', '\t16x9\n']) {
+    const opts = image({ model: 'MiniMax-H3-Image', size, outputFormat: 'webp' });
+    assert.deepEqual(validateModelGen(IMAGE_MODEL_SCHEMA, 'A landscape', opts), []);
+    const body = buildModelCreateRequest(IMAGE_MODEL_SCHEMA, 'A landscape', opts);
+    assert.equal(body.size, size.trim());
+    assert.equal(body.output_format, 'webp');
+    assert.equal(body.max_images, 1);
+  }
+  for (const size of ['0x1', '1:1', 'a1x1']) {
+    assert.ok(validateModelGen(IMAGE_MODEL_SCHEMA, 'A landscape', image({ model: 'MiniMax-H3-Image', size })).length);
+  }
+});
+
+test('new video models validate limits and serialize nested options', () => {
+  const flash = video({ model: 'kling-4.0-flash', duration: '20', extendsReferType: 'feature' });
+  assert.deepEqual(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', flash), []);
+  assert.equal((buildModelCreateRequest(VIDEO_MODEL_SCHEMA, 'A landscape', flash).extends as Record<string, unknown>).refer_type, 'feature');
+  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...flash, duration: 21 }).length);
+  const kling = video({ model: 'kling-4.0', resolution: '4K', extendsKlingDynamicRange: 'hdr' });
+  assert.deepEqual(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', kling), []);
+  assert.deepEqual(buildModelCreateRequest(VIDEO_MODEL_SCHEMA, 'A landscape', kling).extends, { kling: { dynamic_range: 'hdr' } });
+  const magi = video({ model: 'magi-2', duration: '30', extendsAudio: true, audioList: ['https://example.com/audio.mp3'] });
+  assert.deepEqual(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', magi), []);
+  const body = buildModelCreateRequest(VIDEO_MODEL_SCHEMA, 'A landscape', magi);
+  assert.equal(body.duration, 30);
+  assert.deepEqual(body.extends, { audio: true });
+  assert.deepEqual(body.audio_list, ['https://example.com/audio.mp3']);
+  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...magi, duration: 31 }).length);
+  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...magi, audio_list: ['not-a-url'] }).length);
+});
+
+test('MiniMax H3 Image rejects prompts containing only upstream whitespace', () => {
+  const opts = image({ model: 'MiniMax-H3-Image' });
+  assert.ok(validateModelGen(IMAGE_MODEL_SCHEMA, '\u0085', opts).length);
+  assert.deepEqual(validateModelGen(IMAGE_MODEL_SCHEMA, '\u0085A landscape', opts), []);
+});

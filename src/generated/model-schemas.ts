@@ -371,7 +371,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
-          "default": "medium",
+          "default": "low",
           "choices": [
             "high",
             "low",
@@ -382,7 +382,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "auto",
+          "default": "1024x1024",
           "choices": [
             "1024x1024",
             "1024x1536",
@@ -448,13 +448,13 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Size",
           "default": "1024x1024",
           "choices": [
-            "1008x1792",
             "1024x1024",
-            "1024x1536",
             "1280x960",
-            "1536x1024",
-            "1792x1008",
             "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
             "auto"
           ],
           "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
@@ -470,14 +470,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
-          "description": "Reference image",
+          "description": "Reference Images",
           "minItems": 1,
           "maxItems": 16
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
-          "description": "Number of images",
+          "description": "Number of Images",
           "default": 1,
           "min": 1,
           "max": 10
@@ -485,7 +485,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
-          "description": "Output format",
+          "description": "Output Format",
           "default": "png",
           "choices": [
             "jpeg",
@@ -497,7 +497,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
-          "default": "low",
+          "default": "auto",
           "choices": [
             "auto",
             "high",
@@ -511,15 +511,15 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "1024x1024",
+          "default": "auto",
           "choices": [
-            "1008x1792",
             "1024x1024",
-            "1024x1536",
             "1280x960",
-            "1536x1024",
-            "1792x1008",
             "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
             "auto"
           ],
           "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
@@ -1100,7 +1100,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
     },
     "grok-imagine-image-2.0": {
       "prompt": {
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "(?s)^.{1,1000}.{0,1000}.{0,1000}.{0,1000}.{0,1000}$"
       },
       "fields": {
         "generation_quality": {
@@ -1379,38 +1380,38 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         }
       }
     },
-    "seedream-4.0": {
+    "MiniMax-H3-Image": {
       "prompt": {
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "[^[:space:]\\p{Z}\\x{0085}]"
       },
       "fields": {
         "images": {
-          "type": "urlArray",
-          "flags": "--images <url...>",
-          "description": "Reference Images",
-          "maxItems": 10
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 14
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
-          "description": "Max Images",
+          "description": "Number of images",
           "default": 1,
           "choices": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15
+            1
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "choices": [
+            "jpeg",
+            "jpg",
+            "png",
+            "webp"
           ]
         },
         "quality": {
@@ -1427,137 +1428,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "9x16"
-          ]
-        }
-      }
-    },
-    "seedream-4.5": {
-      "prompt": {
-        "minLength": 1,
-        "maxLength": 5000
-      },
-      "fields": {
-        "images": {
-          "type": "urlArray",
-          "flags": "--images <url...>",
-          "description": "Reference Images",
-          "maxItems": 14
-        },
-        "max_images": {
-          "type": "integer",
-          "flags": "--max-images <value>",
-          "description": "Max images",
-          "default": 1,
-          "choices": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15
-          ]
-        },
-        "quality": {
-          "type": "string",
-          "flags": "--quality <value>",
-          "description": "Quality",
-          "choices": [
-            "2K",
-            "4K"
-          ]
-        },
-        "size": {
-          "type": "string",
-          "flags": "--size <value>",
-          "description": "Size",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "9x16"
-          ]
-        }
-      }
-    },
-    "seedream-5.0-lite": {
-      "prompt": {
-        "minLength": 1
-      },
-      "fields": {
-        "images": {
-          "type": "urlArray",
-          "flags": "--images <url...>",
-          "description": "Reference Images",
-          "maxItems": 14
-        },
-        "max_images": {
-          "type": "integer",
-          "flags": "--max-images <value>",
-          "description": "Max Images",
-          "default": 1,
-          "choices": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15
-          ]
-        },
-        "quality": {
-          "type": "string",
-          "flags": "--quality <value>",
-          "description": "Quality",
-          "choices": [
-            "2K",
-            "3K"
-          ]
-        },
-        "size": {
-          "type": "string",
-          "flags": "--size <value>",
-          "description": "Size",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "9x16"
-          ]
+          "default": "1x1",
+          "pattern": "^[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[+]?0*[1-9][0-9]*[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[xX][\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[+]?0*[1-9][0-9]*[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*$"
         }
       }
     },
@@ -1730,8 +1602,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Quality",
           "default": "2K",
           "choices": [
-            "1.5K",
             "1K",
+            "1.5K",
             "2K"
           ]
         }
@@ -1791,10 +1663,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "1080P",
             "360P",
-            "4K",
-            "720P"
+            "720P",
+            "1080P",
+            "4K"
           ]
         },
         "seed": {
@@ -1888,8 +1760,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "flags": "--resolution <value>",
           "description": "resolution",
           "choices": [
-            "1080P",
-            "720P"
+            "720P",
+            "1080P"
           ]
         },
         "size": {
@@ -1977,8 +1849,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "1080P",
-            "720P"
+            "720P",
+            "1080P"
           ]
         },
         "size": {
@@ -2038,6 +1910,15 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "min": 3,
           "max": 30
         },
+        "extends.kling.dynamic_range": {
+          "type": "string",
+          "flags": "--extends-kling-dynamic-range <value>",
+          "description": "Dynamic range",
+          "choices": [
+            "hdr",
+            "sdr"
+          ]
+        },
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
@@ -2060,8 +1941,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "resolution",
           "default": "720P",
           "choices": [
+            "720P",
             "1080P",
-            "720P"
+            "4K"
           ]
         },
         "size": {
@@ -2092,6 +1974,163 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "message": "prompt or first_frame_image is required"
         }
       ]
+    },
+    "kling-4.0-flash": {
+      "prompt": {
+        "minLength": 0,
+        "maxLength": 5000
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "min": 3,
+          "max": 20
+        },
+        "extends.refer_type": {
+          "type": "string",
+          "flags": "--extends-refer-type <value>",
+          "description": "extends.refer_type",
+          "choices": [
+            "base",
+            "feature"
+          ]
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "first_frame_image"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 10
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "720P",
+          "choices": [
+            "720P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "stringArray",
+          "flags": "--videos <value...>",
+          "description": "videos",
+          "maxItems": 5
+        }
+      },
+      "requirements": [
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image"
+          ],
+          "message": "prompt or first_frame_image is required"
+        }
+      ]
+    },
+    "magi-2": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 15000
+      },
+      "fields": {
+        "audio_list": {
+          "type": "urlArray",
+          "flags": "--audio-list <url...>",
+          "description": "Reference audio clips",
+          "maxItems": 5
+        },
+        "audio_url": {
+          "type": "url",
+          "flags": "--audio-url <url>",
+          "description": "Reference audio URL"
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": 5,
+          "min": 4,
+          "max": 30
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio"
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame",
+          "pattern": "^https://[^/]+"
+        },
+        "image_list": {
+          "type": "urlArray",
+          "flags": "--image-list <url...>",
+          "description": "Reference images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame",
+          "pattern": "^https://[^/]+"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "1080P",
+          "choices": [
+            "1080P"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "flags": "--seed <value>",
+          "description": "Seed",
+          "min": 0,
+          "max": 2147483647
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16"
+          ]
+        },
+        "video_list": {
+          "type": "urlArray",
+          "flags": "--video-list <url...>",
+          "description": "Reference videos",
+          "maxItems": 5
+        }
+      }
     },
     "MiniMax-H3": {
       "prompt": {
@@ -2140,8 +2179,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "768P",
           "choices": [
-            "2K",
-            "768P"
+            "768P",
+            "2K"
           ]
         },
         "size": {
@@ -2280,8 +2319,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "768P",
           "choices": [
-            "1080P",
-            "768P"
+            "768P",
+            "1080P"
           ],
           "conditions": [
             {
@@ -2291,8 +2330,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "constraints": {
                 "enum_values": [
-                  "1080P",
-                  "768P"
+                  "768P",
+                  "1080P"
                 ]
               },
               "message": "512P resolution requires first_frame_image to be provided"
@@ -2304,8 +2343,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "constraints": {
                 "enum_values": [
-                  "1080P",
-                  "768P"
+                  "768P",
+                  "1080P"
                 ]
               },
               "message": "last_frame_image only supports 768P and 1080P resolution"
@@ -2370,8 +2409,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "768P",
           "choices": [
-            "1080P",
-            "768P"
+            "768P",
+            "1080P"
           ],
           "conditions": [
             {
@@ -2452,9 +2491,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "1080P",
             "480P",
-            "720P"
+            "720P",
+            "1080P",
+            "4K"
           ]
         },
         "size": {
@@ -2829,10 +2869,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "1080P",
             "480P",
-            "4K",
-            "720P"
+            "720P",
+            "1080P",
+            "4K"
           ]
         },
         "size": {
@@ -3054,8 +3094,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "1080P",
-            "720P"
+            "720P",
+            "1080P"
           ]
         }
       }
@@ -3158,9 +3198,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "1080P",
           "choices": [
-            "1080P",
             "480P",
-            "720P"
+            "720P",
+            "1080P"
           ]
         },
         "seed": {
@@ -3291,9 +3331,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "1080P",
           "choices": [
-            "1080P",
             "480P",
-            "720P"
+            "720P",
+            "1080P"
           ]
         },
         "seed": {

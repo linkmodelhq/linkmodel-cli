@@ -87,7 +87,7 @@ function toFieldSpec(field: UpstreamField): ModelFieldSpec {
     type,
     flags: fieldFlags(field.name, type),
     description: fieldDescription(field),
-    ...(typeof pattern === 'string' ? { pattern: pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}') } : {}),
+    ...(typeof pattern === 'string' ? { pattern: pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ') } : {}),
     ...(field.conditional_constraints?.length ? { conditions: field.conditional_constraints } : {}),
     ...(fallback !== undefined ? { default: fallback } : {}),
     ...(field.required === true ? { required: true } : {}),
@@ -105,6 +105,7 @@ function promptSpec(fields: UpstreamField[]): PromptSpec {
   const prompt = fields.find((field) => field.name === 'prompt');
   if (!prompt) return { minLength: 1 };
   return {
+    ...(typeof (prompt.constraints?.regex ?? prompt.regex) === 'string' ? { pattern: (prompt.constraints?.regex ?? prompt.regex) as string } : {}),
     minLength: numberValue(prompt, ['min_length']) ?? 1,
     ...(numberValue(prompt, ['max_length']) !== undefined
       ? { maxLength: numberValue(prompt, ['max_length']) }

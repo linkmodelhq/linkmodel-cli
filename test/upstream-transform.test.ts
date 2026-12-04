@@ -91,3 +91,15 @@ test('canonical field types, conditional constraints, and media alternatives sur
   assert.equal(schema.models['kling-3.0'].prompt.minLength, 0);
   assert.equal(schema.models['kling-3.0'].requirements?.length, 1);
 });
+
+test('POSIX whitespace patterns retain ASCII and Unicode whitespace semantics', () => {
+  const schema = toModelSchema('image', models, {
+    'gpt-image-2': { fields: [{ name: 'size', type: 'string', constraints: { regex: String.raw`^[[:space:]\p{Z}\x{0085}]*1x1$` } }] },
+  });
+  const pattern = new RegExp(schema.models['gpt-image-2'].fields.size.pattern!, 'u');
+  for (const whitespace of [' ', '\t', '\n', '\v', '\f', '\r', '\u0085', '\u00a0', '\u2028']) {
+    assert.ok(pattern.test(`${whitespace}1x1`));
+  }
+  assert.equal(pattern.test('a1x1'), false);
+  assert.equal(pattern.test('\ufeff1x1'), false);
+});

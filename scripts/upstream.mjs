@@ -69,7 +69,7 @@ export function validateSchema(schema, model) {
     }
     if (constraints.regex !== undefined) {
       if (typeof constraints.regex !== 'string') throw new Error(`Invalid pattern: ${model}`);
-      const pattern = constraints.regex.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}');
+      const pattern = constraints.regex.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ');
       new RegExp(pattern.replace(/^\(\?s\)/, ''), pattern.startsWith('(?s)') ? 'us' : 'u');
     }
     if (constraints.enum_values !== undefined && (!Array.isArray(constraints.enum_values) || !constraints.enum_values.length

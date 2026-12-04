@@ -1,6 +1,7 @@
 import { Option } from 'commander';
 
 export interface PromptSpec {
+  pattern?: string;
   minLength?: number;
   maxLength?: number;
 }
@@ -187,7 +188,7 @@ export function parseModelGenOptions(schema: ModelSchema, raw: Record<string, un
 }
 
 function compilePattern(pattern: string): RegExp {
-  return new RegExp(pattern.replace(/^\(\?s\)/, '').replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}'), pattern.startsWith('(?s)') ? 'us' : 'u');
+  return new RegExp(pattern.replace(/^\(\?s\)/, '').replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r '), pattern.startsWith('(?s)') ? 'us' : 'u');
 }
 
 function parseJson(value: unknown): unknown {
@@ -233,6 +234,7 @@ export function validateModelGen(
 
   const minLength = effectiveSpec.promptMinLength?.(opts) ?? effectiveSpec.prompt.minLength ?? 1;
   if (prompt.trim().length < minLength) errors.push('Prompt must not be empty');
+  if (effectiveSpec.prompt.pattern && (prompt.length > 0 || minLength > 0) && !compilePattern(effectiveSpec.prompt.pattern).test(prompt)) errors.push('Prompt has an invalid format');
   const maxLength = effectiveSpec.prompt.maxLength;
   if (maxLength !== undefined && prompt.length > maxLength) {
     errors.push(`Prompt is too long (${prompt.length} chars, max ${maxLength})`);

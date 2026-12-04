@@ -68,3 +68,8 @@ test('generator leaves the checked-in output untouched when any schema is invali
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('schema audit accepts POSIX whitespace while rejecting unsupported character classes', () => {
+  validateSchema({ fields: [{ name: 'size', type: 'string', constraints: { regex: String.raw`^[[:space:]\p{Z}\x{0085}]*[1-9][0-9]*x[1-9][0-9]*$` } }] }, 'MiniMax-H3-Image');
+  assert.throws(() => validateSchema({ fields: [{ name: 'size', type: 'string', constraints: { regex: '[[:unknown:]]' } }] }, 'invalid'));
+});

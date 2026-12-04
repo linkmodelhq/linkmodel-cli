@@ -80,12 +80,14 @@ function modelSchema(mode, models, schemas) {
         if (value !== undefined && spec[target] === undefined) spec[target] = value;
       }
       const pattern = field.constraints?.regex ?? field.regex;
-      if (pattern) spec.pattern = pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}');
+      if (pattern) spec.pattern = pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ');
       if (field.conditional_constraints?.length) spec.conditions = field.conditional_constraints;
       fields[field.name] = spec;
     }
     const mediaPrompt = schemas[model.name].requirements?.some(rule => rule.type === 'one_of_required' && rule.fields.includes('prompt'));
     const promptSpec = { minLength: mediaPrompt ? 0 : numberValue(prompt ?? {}, ['min_length']) ?? 1 };
+    const promptPattern = prompt?.constraints?.regex ?? prompt?.regex;
+    if (promptPattern) promptSpec.pattern = promptPattern;
     const maxLength = numberValue(prompt ?? {}, ['max_length']);
     if (maxLength !== undefined) promptSpec.maxLength = maxLength;
     return [model.name, { prompt: promptSpec, fields, ...(schemas[model.name].requirements?.length ? { requirements: schemas[model.name].requirements } : {}) }];
