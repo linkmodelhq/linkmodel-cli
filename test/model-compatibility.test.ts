@@ -39,7 +39,7 @@ test('Omni upscale allows media-only input and omits defaults forbidden by its m
   assert.equal(body.resolution, '4K');
   assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, '', video({ model: 'gemini-omni-1.2-flash', extendsOmniTask: 'upscale', videoList: ['https://x/source.mp4'] })).some(error => error.includes('explicit')));
   assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, '', { ...opts, duration: 5 }).some(error => error.includes('duration')));
-  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, '', { ...opts, video_list: [] }).some(error => error.includes('one source')));
+  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, '', { ...opts, videos: [] }).some(error => error.includes('one source')));
   assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', video({ model: 'gemini-omni-1.2-flash', extendsOmniTask: 'extend', videoList: ['https://x/source.mp4'], duration: 11 })).length);
 });
 
@@ -145,4 +145,60 @@ test('MiniMax H3 Image rejects prompts containing only upstream whitespace', () 
   const opts = image({ model: 'MiniMax-H3-Image' });
   assert.ok(validateModelGen(IMAGE_MODEL_SCHEMA, '\u0085', opts).length);
   assert.deepEqual(validateModelGen(IMAGE_MODEL_SCHEMA, '\u0085A landscape', opts), []);
+});
+
+
+test('Omni canonical and legacy media flags serialize only current API fields', () => {
+  for (const flag of ['--videos', '--video-list']) {
+    const command = new Command();
+    for (const option of buildModelGenOptionsForModel(VIDEO_MODEL_SCHEMA, 'gemini-omni-1.2-flash')) command.addOption(option);
+    command.parse([flag, 'https://x/source.mp4', '--extends-omni-task', 'upscale', '--resolution', '4K'], { from: 'user' });
+    const raw = Object.fromEntries(Object.entries(command.opts()).filter(([key]) => key === 'model' || command.getOptionValueSource(key) !== 'default'));
+    const opts = video(raw);
+    assert.deepEqual(validateModelGen(VIDEO_MODEL_SCHEMA, '', opts), []);
+    const body = buildModelCreateRequest(VIDEO_MODEL_SCHEMA, '', opts);
+    assert.deepEqual(body.videos, ['https://x/source.mp4']);
+    assert.equal('video_list' in body, false);
+    assert.equal('duration' in body, false);
+    assert.equal('size' in body, false);
+  }
+  for (const model of ['gemini-omni-1.2-flash', 'gemini-omni-flash-preview']) {
+    const opts = video({ model, images: ['https://x/a.png'], imageList: ['https://x/b.png'] });
+    assert.deepEqual(validateModelGen(VIDEO_MODEL_SCHEMA, 'A scene', opts), []);
+    const body = buildModelCreateRequest(VIDEO_MODEL_SCHEMA, 'A scene', opts);
+    assert.deepEqual(body.images, ['https://x/a.png', 'https://x/b.png']);
+    assert.equal('image_list' in body, false);
+    assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A scene', video({ model, images: Array(10).fill('https://x/a.png'), imageList: ['https://x/b.png'] })).length);
+  }
+});
+
+
+test('Nano Banana 3 parses CLI options and builds native media and nested fields', () => {
+  const command = new Command();
+  for (const option of buildModelGenOptionsForModel(IMAGE_MODEL_SCHEMA, 'gemini-nano-banana-3')) command.addOption(option);
+  command.parse(['--quality', '8K', '--size', '21x9', '--output-format', 'svg', '--background', 'transparent',
+    '--images', 'https://x/ref.png', '--image-is-base64', 'false', '--videos', 'gs://bucket/ref.mp4',
+    '--extends-response-modalities', 'TEXT', '--extends-response-modalities', 'IMAGE', '--extends-thinking-level', 'HIGH'], { from: 'user' });
+  const opts = image(command.opts());
+  assert.deepEqual(imageModality.validateGen('A landscape', opts), []);
+  assert.deepEqual(imageModality.buildCreateRequest('A landscape', opts), {
+    model: 'gemini-nano-banana-3', prompt: 'A landscape', quality: '8K', size: '21x9', output_format: 'svg',
+    background: 'transparent', images: ['https://x/ref.png'], image_is_base64: [false], videos: ['gs://bucket/ref.mp4'],
+    max_images: 1, extends: { response_modalities: ['TEXT', 'IMAGE'], thinking_level: 'HIGH' },
+  });
+});
+
+test('Nano Banana 3 enforces media limits, encoding alignment, and image output', () => {
+  const model = 'gemini-nano-banana-3';
+  const defaults = image({ model });
+  assert.deepEqual(imageModality.validateGen('A landscape', defaults), []);
+  assert.equal(defaults.quality, '1K');
+  assert.equal(defaults.max_images, 1);
+  assert.deepEqual(imageModality.validateGen('A landscape', image({ model, images: Array(14).fill('https://x/ref.png'), videos: Array(10).fill('gs://bucket/ref.mp4') })), []);
+  for (const raw of [
+    { images: Array(15).fill('https://x/ref.png') }, { videos: Array(11).fill('gs://bucket/ref.mp4') },
+    { images: ['https://x/ref.png'], imageIsBase64: ['false', 'true'] },
+    { imageIsBase64: ['true'] }, { extendsResponseModalities: ['TEXT'] },
+    { quality: '16K' }, { maxImages: '2' }, { outputCompression: '101' },
+  ]) assert.ok(imageModality.validateGen('A landscape', image({ model, ...raw })).length, JSON.stringify(raw));
 });

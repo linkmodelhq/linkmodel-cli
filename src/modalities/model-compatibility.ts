@@ -53,6 +53,21 @@ export function withImageCompatibility(schema: ModelSchema): ModelSchema {
       return [];
     },
   };
+  const nano3 = models['gemini-nano-banana-3'];
+  if (nano3) models['gemini-nano-banana-3'] = {
+    ...nano3,
+    validate(_prompt, opts) {
+      const errors: string[] = [];
+      if (has(opts, 'image_is_base64') && count(opts, 'image_is_base64') !== count(opts, 'images')) {
+        errors.push('image_is_base64 must have one boolean per reference image');
+      }
+      const modalities = opts['extends.response_modalities'];
+      if (has(opts, 'extends.response_modalities') && Array.isArray(modalities) && !modalities.includes('IMAGE')) {
+        errors.push('Response modalities must include IMAGE');
+      }
+      return errors;
+    },
+  };
   const nano = models['gemini-nano-banana-2.1'];
   if (nano) models['gemini-nano-banana-2.1'] = {
     ...nano,
@@ -80,7 +95,7 @@ export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
     promptMinLength: opts => opts['extends.omni.task'] === 'upscale' ? 0 : 1,
     normalize(opts, raw) {
       const task = opts['extends.omni.task'];
-      if (['edit', 'extend', 'upscale'].includes(String(task)) || (!task && has(opts, 'video_list'))) {
+      if (['edit', 'extend', 'upscale'].includes(String(task)) || (!task && has(opts, 'videos'))) {
         omitDefaults(opts, raw, { size: 'size' });
         if (task !== 'extend') omitDefaults(opts, raw, { duration: 'duration' });
       }
@@ -90,8 +105,8 @@ export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
     validate(_prompt, opts) {
       const errors: string[] = [];
       const task = opts['extends.omni.task'];
-      const videos = count(opts, 'video_list');
-      const images = count(opts, 'image_list');
+      const videos = count(opts, 'videos');
+      const images = count(opts, 'images');
       const frames = has(opts, 'first_frame_image') || has(opts, 'last_frame_image');
       if (has(opts, 'last_frame_image') && !has(opts, 'first_frame_image')) errors.push('A last frame requires a first frame');
       if (frames && (images || videos)) errors.push('First/last frames cannot be combined with reference images or videos');
@@ -120,6 +135,32 @@ export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
         if (has(opts, 'last_frame_image') && !has(opts, 'first_frame_image')) errors.push('A last frame requires a first frame');
         if (name === 'kling-4.0' && count(opts, 'images') && (has(opts, 'first_frame_image') || has(opts, 'last_frame_image'))) errors.push('Reference images cannot be combined with first/last frames');
         return errors;
+      },
+    };
+  }
+  for (const name of ['gemini-omni-1.2-flash', 'gemini-omni-flash-preview']) {
+    const model = models[name];
+    if (!model) continue;
+    const aliases = { image_list: 'images', video_list: 'videos' };
+    const fields = { ...model.fields };
+    for (const [alias, canonical] of Object.entries(aliases)) {
+      if (fields[canonical]) fields[alias] = {
+        ...fields[canonical], flags: `--${alias.replace('_', '-')} <value...>`,
+        description: `Legacy alias for --${canonical}`, apiName: canonical,
+      };
+    }
+    models[name] = {
+      ...model, fields,
+      normalize(opts, raw) {
+        for (const [alias, canonical] of Object.entries(aliases)) {
+          if (!fields[canonical]) continue;
+          opts[canonical] = [
+            ...(Array.isArray(opts[canonical]) ? opts[canonical] : []),
+            ...(Array.isArray(opts[alias]) ? opts[alias] : []),
+          ];
+          delete opts[alias];
+        }
+        return model.normalize?.(opts, raw) ?? opts;
       },
     };
   }

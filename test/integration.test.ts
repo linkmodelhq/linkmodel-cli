@@ -307,6 +307,7 @@ test('CLI compatibility: conditional defaults, media-only upscale, booleans, and
   const cases = [
     ['image', 'gen', 'Long page', '-m', 'kling-image-4.0', '--extends-kling-long-image', '--no-wait'],
     ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--video-list', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
+    ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--videos', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
     ['video', 'gen', 'Typed fields', '-m', 'seedance-2-5-flash', '--duration', '5', '--no-extends-audio', '--no-wait'],
     ['video', 'gen', 'kling-case', '-m', 'kling-v3', '--extends-cfg-scale', '0.7', '--extends-audio', '--no-wait'],
   ];

@@ -206,6 +206,18 @@ lkm image "portrait poster" -s 1024x1536
 lkm image "4K cinematic frame" -s 3840x2160
 ```
 
+### Nano Banana 3
+
+```sh
+lkm image gen "A panoramic mountain landscape" -m gemini-nano-banana-3 --quality 8K --size 21x9
+```
+
+Nano Banana 3 supports up to 14 reference images, 10 video references, and one
+output image. Use `--background transparent` for a transparent background or
+`--output-format svg` for SVG output. Optional `--image-is-base64` flags must
+match the number of reference images. When specifying
+`--extends-response-modalities`, include `IMAGE`.
+
 ## Video Generation
 
 `gen` is optional inside the `video` group:
@@ -225,7 +237,7 @@ For supported media-only modes, the prompt can be omitted. For example:
 ```sh
 lkm video gen -m gemini-omni-1.2-flash \
   --extends-omni-task upscale \
-  --video-list https://example.com/source.mp4 \
+  --videos https://example.com/source.mp4 \
   --resolution 4K
 ```
 
