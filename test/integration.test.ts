@@ -56,6 +56,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     counts.create++;
     const body = JSON.parse(await readBody(req));
     const { prompt } = body;
+    if (prompt === 'custom-size-case') assert.equal(body.size, '1280x720');
     if (prompt === 'seedream-case') {
       if (body.model !== 'MiniMax-H3-Image' || body.max_images !== 1) {
         return sendJson(res, 400, {
@@ -120,6 +121,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   if (req.method === 'POST' && url.pathname === '/v1/videos/generations') {
     counts.create++;
     const body = JSON.parse(await readBody(req));
+    if (body.prompt === 'custom-duration-case') assert.equal(body.duration, 7);
     if (body.model === 'genopt') {
       assert.deepEqual(body, { model: 'genopt', resolution: '4K', videos: ['https://x/source.mp4'] });
     }
@@ -734,7 +736,7 @@ test('gen --open and --no-download are mutually exclusive: exit 2 without reques
 
 test('gen parameter errors: missing prompt, invalid enum, too many images, invalid timeout -> exit 2', async () => {
   assert.equal((await runCli(['image', 'gen'])).code, 2);
-  assert.equal((await runCli(['image', 'gen', 'x', '-q', 'ultra'])).code, 2);
+  assert.equal((await runCli(['image', 'gen', 'x', '--output-format', 'invalid', '--no-wait'])).code, 2);
   const eleven = Array.from({ length: 11 }, (_, i) => `https://x/${i}.png`);
   assert.equal((await runCli(['image', 'gen', 'x', '-i', ...eleven])).code, 2);
   assert.equal((await runCli(['image', 'gen', 'x', '--timeout', 'abc'])).code, 2);
@@ -980,4 +982,31 @@ test('config list / get <name> reads default models and keeps api-key masked', a
   assert.equal(payload.api_key, 'sk-test…7890');
   assert.equal(payload.default_image_model, 'MiniMax-H3-Image');
   assert.equal(payload.default_video_model, 'kling-3.0');
+});
+
+test('CLI distinguishes presets, ranges, closed choices, and conditional rules', async () => {
+  const help = await runCli(['video', 'gen', '-m', 'kling-4.5-preview', '--help']);
+  assert.match(help.stdout.replace(/\s+/g, ' '), /Range: 3–45 Common presets: 5, 10, 15, 30, 45/);
+  const show = await runCli(['models', 'show', 'gpt-image-2.5-sunburst', '--json']);
+  const size = JSON.parse(show.stdout).fields.find((f: { name: string }) => f.name === 'size');
+  assert.ok(size.presets.includes('auto'));
+  assert.equal(size.choices, undefined);
+  assert.equal(size.default, 'auto');
+  for (const model of ['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2.6-flare']) {
+    const result = await runCli(['image', 'gen', 'custom-size-case', '-m', model, '--size', '1280x720', '--no-wait']);
+    assert.equal(result.code, 0, result.stderr);
+  }
+  const video = await runCli(['video', 'gen', 'custom-duration-case', '-m', 'kling-4.5-preview', '--duration', '7', '--no-wait']);
+  assert.equal(video.code, 0, video.stderr);
+  const before = counts.create;
+  for (const args of [
+    ['image', 'gen', 'Ocean', '-m', 'gpt-image-2.5-sunburst', '--size', '1281x720'],
+    ['image', 'gen', 'Ocean', '-m', 'gpt-image-2.6-flare', '--size', '1280x720', '--output-format', 'gif'],
+    ['video', 'gen', 'Ocean', '-m', 'kling-4.5-preview', '--duration', '46'],
+    ['video', 'gen', 'Ocean', '-m', 'wan3.0-video', '--resolution', '999P'],
+  ]) {
+    const result = await runCli([...args, '--no-wait']);
+    assert.equal(result.code, 2, result.stderr);
+  }
+  assert.equal(counts.create, before);
 });

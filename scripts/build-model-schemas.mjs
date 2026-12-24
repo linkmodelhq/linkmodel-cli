@@ -1,3 +1,4 @@
+import { fieldMetadata } from '../src/upstream/field-metadata.mjs';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -11,7 +12,7 @@ function fieldType(field) {
   if (['float', 'number'].includes(field.type)) return 'float';
   if (['bool', 'boolean'].includes(field.type)) return 'bool';
   if (field.type === 'array') {
-    const values = field.enum_values ?? constraints.enum_values;
+    const values = constraints.enum_values ?? field.enum_values;
     if (Array.isArray(values) && values.length && values.every(value => typeof value === 'boolean')) return 'boolArray';
     return itemFormat === 'url' ? 'urlArray' : 'stringArray';
   }
@@ -37,24 +38,6 @@ function numberValue(field, names) {
   return undefined;
 }
 
-function choices(field) {
-  const values = field.enum_values ?? field.constraints?.enum_values ?? field.enum ?? field.choices;
-  return Array.isArray(values) && values.every((value) => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ? values
-    : undefined;
-}
-
-function defaultValue(field) {
-  return field.default ?? field.constraints?.default;
-}
-
-function fieldDescription(field) {
-  // Upstream English schemas can contain untranslated labels; keep CLI help English.
-  const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-  return [field.description, field.ui?.label, field.name]
-    .find((value) => typeof value === 'string' && value.trim() && !cjk.test(value)) ?? field.name;
-}
-
 function modelSchema(mode, models, schemas) {
   const selected = models.filter((model) => supportsMode(model, mode)).sort((a, b) => a.name.localeCompare(b.name));
   const preferredDefault = mode === 'image' ? 'gpt-image-2' : 'kling-3.0';
@@ -69,19 +52,16 @@ function modelSchema(mode, models, schemas) {
       if (field.ui?.visible === false) continue;
       if (field.type === 'object' && [...names].some((name) => name.startsWith(`${field.name}.`))) continue;
       const type = fieldType(field);
-      const spec = { type, flags: fieldFlags(field.name, type), description: fieldDescription(field) };
-      const fallback = defaultValue(field);
+      const spec = { type, flags: fieldFlags(field.name, type), ...fieldMetadata(field) };
+      const fallback = field.constraints?.default ?? field.default;
       if (fallback !== undefined) spec.default = fallback;
       if (field.required === true) spec.required = true;
-      const choiceValues = choices(field);
-      if (choiceValues) spec.choices = choiceValues;
       for (const [source, target] of [['min', 'min'], ['minimum', 'min'], ['max', 'max'], ['maximum', 'max'], ['min_length', 'minLength'], ['max_length', 'maxLength'], ['array_min_length', 'minItems'], ['array_max_length', 'maxItems']]) {
         const value = numberValue(field, [source]);
         if (value !== undefined && spec[target] === undefined) spec[target] = value;
       }
       const pattern = field.constraints?.regex ?? field.regex;
       if (pattern) spec.pattern = pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ');
-      if (field.conditional_constraints?.length) spec.conditions = field.conditional_constraints;
       fields[field.name] = spec;
     }
     const mediaPrompt = schemas[model.name].requirements?.some(rule => rule.type === 'one_of_required' && rule.fields.includes('prompt'));

@@ -72,7 +72,7 @@ export function validateSchema(schema, model) {
       const pattern = constraints.regex.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ');
       new RegExp(pattern.replace(/^\(\?s\)/, ''), pattern.startsWith('(?s)') ? 'us' : 'u');
     }
-    if (constraints.enum_values !== undefined && (!Array.isArray(constraints.enum_values) || !constraints.enum_values.length
+    if (constraints.enum_values !== undefined && (!Array.isArray(constraints.enum_values)
       || constraints.enum_values.some(value => !['string', 'number', 'boolean'].includes(typeof value) || (typeof value === 'number' && !Number.isFinite(value))))) {
       throw new Error(`Invalid enum: ${model}`);
     }

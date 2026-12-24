@@ -54,6 +54,8 @@ test('generator leaves the checked-in output untouched when any schema is invali
     for (const file of ['build-model-schemas.mjs', 'upstream.mjs']) {
       await copyFile(new URL(`../scripts/${file}`, import.meta.url), join(dir, 'scripts', file));
     }
+    await mkdir(join(dir, 'src/upstream'));
+    await copyFile(new URL('../src/upstream/field-metadata.mjs', import.meta.url), join(dir, 'src/upstream/field-metadata.mjs'));
     const output = join(dir, 'src/generated/model-schemas.ts');
     await writeFile(output, 'existing schemas');
     const preload = join(dir, 'mock.mjs');

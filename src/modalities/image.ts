@@ -21,9 +21,6 @@ import {
   type ModelSchema,
 } from './model-schema.js';
 
-export const QUALITIES = ['low', 'medium', 'high'] as const;
-export type Quality = (typeof QUALITIES)[number];
-
 /**
  * size constraints from the official Size and quality options documentation:
  * gpt-image-2 accepts any resolution in the size parameter satisfying these.
@@ -85,6 +82,19 @@ export const IMAGE_MODEL_SCHEMA: ModelSchema = withImageCompatibility({
   ...GENERATED_IMAGE_MODEL_SCHEMA,
   models: {
     ...GENERATED_IMAGE_MODEL_SCHEMA.models,
+    ...Object.fromEntries(['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst'].map(name => {
+      const model = GENERATED_IMAGE_MODEL_SCHEMA.models[name];
+      return [name, {
+        ...model,
+        fields: {
+          ...model.fields,
+          size: {
+            ...model.fields.size,
+            validate: (value: unknown) => validateSize(String(value ?? 'auto').replace('X', 'x')),
+          },
+        },
+      }];
+    })),
     [DEFAULT_MODEL]: {
       ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL],
       prompt: {
@@ -94,19 +104,14 @@ export const IMAGE_MODEL_SCHEMA: ModelSchema = withImageCompatibility({
       fields: {
         ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields,
         quality: {
-          // Keep the legacy flag for explicit requests only.
-          type: 'string',
+          ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields.quality,
           flags: '-q, --quality <quality>',
           description: 'image quality',
-          choices: QUALITIES,
         },
         size: {
           ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields.size,
           flags: '-s, --size <size>',
-          description:
-            'image size: "auto" or <width>x<height>; edges must be multiples of 16, longest edge <= 3840, ratio <= 3:1, total pixels 655360-8294400 (e.g. 1024x1024 square, 1536x1024 landscape, 1024x1536 portrait, 2048x1152 2K 16:9, 3840x2160 4K 16:9)',
-          default: 'auto',
-          choices: undefined,
+          description: 'image size: auto or <width>x<height>',
           validate: (value) => validateSize(String(value ?? 'auto')),
         },
         images: {

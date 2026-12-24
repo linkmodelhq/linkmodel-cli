@@ -19,6 +19,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
+          "presets": [
+            "png",
+            "jpeg"
+          ],
+          "examples": [
+            "png",
+            "jpeg"
+          ],
           "default": "png"
         },
         "quality": {
@@ -57,6 +65,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 10 reference images",
           "minItems": 1,
           "maxItems": 10
         },
@@ -64,6 +73,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
+          "presets": [
+            "png",
+            "jpeg"
+          ],
+          "examples": [
+            "png",
+            "jpeg"
+          ],
           "default": "png"
         },
         "quality": {
@@ -104,6 +121,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 10 reference images",
           "minItems": 1,
           "maxItems": 10
         },
@@ -111,24 +129,65 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
+          "presets": [
+            "png",
+            "jpeg"
+          ],
+          "examples": [
+            "png",
+            "jpeg"
+          ],
           "default": "png"
         },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
-          "default": "1K",
           "choices": [
             "0.5K",
             "1K",
             "2K",
             "4K"
-          ]
+          ],
+          "default": "1K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
+          "help": "Supported aspect ratios including ultrawide/tall formats (1x4, 4x1, 1x8, 8x1).",
+          "presets": [
+            "1x1",
+            "16x9",
+            "9x16",
+            "4x3",
+            "3x4",
+            "3x2",
+            "2x3",
+            "4x5",
+            "5x4",
+            "21x9",
+            "1x4",
+            "4x1",
+            "1x8",
+            "8x1"
+          ],
+          "examples": [
+            "1x1",
+            "16x9",
+            "9x16",
+            "4x3",
+            "3x4",
+            "3x2",
+            "2x3",
+            "4x5",
+            "5x4",
+            "21x9",
+            "1x4",
+            "4x1",
+            "1x8",
+            "8x1"
+          ],
           "default": "16x9"
         }
       }
@@ -142,6 +201,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 10 reference images",
           "minItems": 1,
           "maxItems": 10
         },
@@ -149,6 +209,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
+          "presets": [
+            "png",
+            "jpeg"
+          ],
+          "examples": [
+            "png",
+            "jpeg"
+          ],
           "default": "png"
         },
         "quality": {
@@ -189,6 +257,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--extends-response-modalities <value...>",
           "description": "Response modalities",
+          "help": "Requires updated code. Use [IMAGE] or [TEXT,IMAGE]; image tasks require IMAGE.",
           "choices": [
             "IMAGE",
             "TEXT"
@@ -200,6 +269,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-thinking-level <value>",
           "description": "Thinking level",
+          "help": "Requires updated code. Omit to retain upstream default; LOW is unsupported.",
           "choices": [
             "HIGH",
             "MEDIUM",
@@ -210,6 +280,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-video-mime-type <value>",
           "description": "Video MIME type",
+          "help": "Requires updated code; only used with extends.video_url.",
           "choices": [
             "video/3gpp",
             "video/avi",
@@ -226,18 +297,21 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-video-url <value>",
           "description": "Video URL",
+          "help": "Requires updated code. HTTPS or gs URI; omitted video_mime_type defaults to video/mp4.",
           "pattern": "^(https://|gs://)[^\\x09-\\x0D\\x20]+$"
         },
         "extends.videos": {
           "type": "stringArray",
           "flags": "--extends-videos <value...>",
           "description": "Video references",
+          "help": "Requires updated code. Each item: {url,mime_type}; at most one YouTube video. Item and URL safety validation is enforced by code.",
           "maxItems": 10
         },
         "image_is_base64": {
           "type": "boolArray",
           "flags": "--image-is-base64 <value...>",
           "description": "Reference image encoding",
+          "help": "One flag per reference image; omit for URLs.",
           "choices": [
             false,
             true
@@ -262,6 +336,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "JPEG quality",
+          "help": "Use with output_format=jpeg; PNG does not accept compression.",
           "min": 0,
           "max": 100
         },
@@ -278,17 +353,19 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Image resolution",
-          "default": "1K",
+          "help": "Resolution affects upstream token usage; billing remains per token.",
           "choices": [
             "1K",
             "2K",
             "4K"
-          ]
+          ],
+          "default": "1K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
+          "help": "Width x height ratio, for example 21x9 or 9x16.",
           "choices": [
             "16x9",
             "1x1",
@@ -310,6 +387,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--videos <value...>",
           "description": "Video references",
+          "help": "Optional array of video URL strings. Supports HTTPS or gs URIs, with up to 10 videos and at most one YouTube link. The MIME type is inferred from the URL path extension. For URLs without a file extension, use the legacy extends video format to specify the MIME type explicitly. Cannot be combined with legacy video fields.",
           "maxItems": 10
         }
       },
@@ -367,6 +445,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--extends-response-modalities <value...>",
           "description": "Response modalities",
+          "help": "Choose [IMAGE] or [TEXT, IMAGE]. IMAGE is required.",
           "choices": [
             "IMAGE",
             "TEXT"
@@ -378,6 +457,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-thinking-level <value>",
           "description": "Thinking level",
+          "help": "Omit to retain the upstream default.",
           "choices": [
             "HIGH",
             "MEDIUM",
@@ -388,6 +468,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "boolArray",
           "flags": "--image-is-base64 <value...>",
           "description": "Reference image encoding",
+          "help": "One flag per reference image; omit for URLs.",
           "choices": [
             false,
             true
@@ -412,6 +493,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "JPEG quality",
+          "help": "Use with output_format=jpeg.",
           "min": 0,
           "max": 100
         },
@@ -429,18 +511,20 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Image resolution",
-          "default": "1K",
+          "help": "Resolution affects upstream token usage; billing remains per token.",
           "choices": [
             "1K",
             "2K",
             "4K",
             "8K"
-          ]
+          ],
+          "default": "1K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
+          "help": "Width x height ratio, for example 21x9 or 9x16.",
           "choices": [
             "16x9",
             "1x1",
@@ -462,6 +546,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--videos <value...>",
           "description": "Video references",
+          "help": "HTTPS or gs URLs. Do not combine with legacy video fields.",
           "maxItems": 10
         }
       },
@@ -499,6 +584,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 10 reference images",
           "minItems": 1,
           "maxItems": 10
         },
@@ -514,17 +600,54 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
-          "default": "png",
           "choices": [
             "jpeg",
             "png",
             "webp"
-          ]
+          ],
+          "default": "png"
+        },
+        "quality": {
+          "type": "string",
+          "flags": "--quality <value>",
+          "description": "Quality",
+          "presets": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "examples": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "auto"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
+          "help": "Each side <= 3840, both sides multiples of 16, ratio <= 3:1, total pixels 655360 to 8294400.",
+          "presets": [
+            "1024x1024",
+            "1280x960",
+            "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
+            "auto"
+          ],
+          "examples": [
+            "1024x1024",
+            "1024x1536",
+            "1536x1024",
+            "2048x2048",
+            "3840x2160",
+            "auto"
+          ],
           "default": "auto",
           "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
         }
@@ -540,6 +663,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Upload 1 to 16 reference images for image editing.",
           "minItems": 1,
           "maxItems": 16
         },
@@ -555,21 +679,52 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output Format",
-          "default": "png",
           "choices": [
             "jpeg",
             "png",
             "webp"
-          ]
+          ],
+          "default": "png"
+        },
+        "quality": {
+          "type": "string",
+          "flags": "--quality <value>",
+          "description": "Quality",
+          "choices": [
+            "auto",
+            "high",
+            "low",
+            "max",
+            "medium",
+            "xhigh"
+          ],
+          "default": "auto"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "1024x1024",
-          "choices": [
-            "1024x1024"
-          ]
+          "help": "Each side <= 3840, both sides multiples of 16, ratio <= 3:1, total pixels 655360 to 8294400.",
+          "presets": [
+            "1024x1024",
+            "1280x960",
+            "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
+            "auto"
+          ],
+          "examples": [
+            "1024x1024",
+            "1024x1536",
+            "1536x1024",
+            "2048x2048",
+            "3840x2160",
+            "auto"
+          ],
+          "default": "auto",
+          "pattern": "^(auto|[1-9][0-9]*[xX][1-9][0-9]*)$"
         }
       }
     },
@@ -583,6 +738,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Upload 1 to 16 reference images for image editing.",
           "minItems": 1,
           "maxItems": 16
         },
@@ -598,21 +754,52 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output Format",
-          "default": "png",
           "choices": [
             "jpeg",
             "png",
             "webp"
-          ]
+          ],
+          "default": "png"
+        },
+        "quality": {
+          "type": "string",
+          "flags": "--quality <value>",
+          "description": "Quality",
+          "choices": [
+            "auto",
+            "high",
+            "low",
+            "max",
+            "medium",
+            "xhigh"
+          ],
+          "default": "auto"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "1024x1024",
-          "choices": [
-            "1024x1024"
-          ]
+          "help": "Each side <= 3840, both sides multiples of 16, ratio <= 3:1, total pixels 655360 to 8294400.",
+          "presets": [
+            "1024x1024",
+            "1280x960",
+            "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
+            "auto"
+          ],
+          "examples": [
+            "1024x1024",
+            "1024x1536",
+            "1536x1024",
+            "2048x2048",
+            "3840x2160",
+            "auto"
+          ],
+          "default": "auto",
+          "pattern": "^(auto|[1-9][0-9]*[xX][1-9][0-9]*)$"
         }
       }
     },
@@ -626,6 +813,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--background <value>",
           "description": "Background",
+          "help": "transparent requires png or webp. Omitted output_format uses png.",
           "choices": [
             "auto",
             "opaque",
@@ -656,6 +844,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--complexity <value>",
           "description": "Planning complexity",
+          "help": "Optional and independent of quality. Omit to use upstream default high; no platform default.",
           "choices": [
             "high",
             "low",
@@ -666,6 +855,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-edit-markup <value>",
           "description": "Edit markup",
+          "help": "Independent transparent PNG layer for the first input image. HTTPS URL or Base64 PNG selected by markup_is_base64. Requires images; mutually exclusive with mask. Server checks PNG, alpha, corrected dimensions, <=50 MB and <=16777216 pixels.",
           "conditions": [
             {
               "if": {
@@ -693,12 +883,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.markup_is_base64": {
           "type": "bool",
           "flags": "--extends-edit-markup-is-base64",
-          "description": "Markup is Base64"
+          "description": "Markup is Base64",
+          "help": "Set true for Base64 PNG markup; omit or false for HTTPS URL. The typed edit DTO validates this flag."
         },
         "extends.edit.mask": {
           "type": "string",
           "flags": "--extends-edit-mask <value>",
           "description": "Edit mask",
+          "help": "Optional URL or Base64 edit mask. Requires images, unsupported for gif/svg, and mutually exclusive with markup.",
           "conditions": [
             {
               "if": {
@@ -729,14 +921,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.mask_is_base64": {
           "type": "bool",
           "flags": "--extends-edit-mask-is-base64",
-          "description": "Mask is Base64"
+          "description": "Mask is Base64",
+          "help": "Set true for Base64 mask; omit or false for URL. The typed edit DTO validates this flag."
         },
         "frame_count": {
           "type": "integer",
           "flags": "--frame-count <value>",
           "description": "GIF frame count",
-          "min": 2,
-          "max": 16,
+          "help": "GIF only, integer 2-16. Omit to use upstream default 9; explicit zero is invalid.",
           "conditions": [
             {
               "if": {
@@ -749,13 +941,15 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "frame_count is only supported with gif"
             }
-          ]
+          ],
+          "min": 2,
+          "max": 16
         },
         "frame_duration_ms": {
           "type": "integer",
           "flags": "--frame-duration-ms <value>",
           "description": "GIF frame duration (ms)",
-          "min": 20,
+          "help": "GIF only, integer >=20. Omit to use upstream default 200. Preserve the submitted integer without rounding.",
           "conditions": [
             {
               "if": {
@@ -768,14 +962,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "frame_duration_ms is only supported with gif"
             }
-          ]
+          ],
+          "min": 20
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
-          "minItems": 1,
-          "maxItems": 14,
+          "help": "Temporary platform limit: 1-14 reference images. Full 16-image support awaits Aurora code fix.",
           "conditions": [
             {
               "if": {
@@ -788,15 +982,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "svg is text-to-image only; input images are not supported"
             }
-          ]
+          ],
+          "minItems": 1,
+          "maxItems": 14
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Number of images",
-          "default": 1,
-          "min": 1,
-          "max": 10,
           "conditions": [
             {
               "if": {
@@ -809,14 +1002,16 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "svg requires max_images=1"
             }
-          ]
+          ],
+          "default": 1,
+          "min": 1,
+          "max": 10
         },
         "output_compression": {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "Output compression",
-          "min": 0,
-          "max": 100,
+          "help": "Integer 0-100, including 0. Only set for jpeg or webp; omit for png.",
           "conditions": [
             {
               "if": {
@@ -832,25 +1027,29 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "output_compression is only supported with jpeg or webp"
             }
-          ]
+          ],
+          "min": 0,
+          "max": 100
         },
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
-          "default": "png",
+          "help": "PNG/JPEG/WebP/GIF only. SVG is temporarily unavailable.",
           "choices": [
             "gif",
             "jpeg",
             "png",
             "svg",
             "webp"
-          ]
+          ],
+          "default": "png"
         },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
+          "help": "Optional. Omit to use upstream behavior; no platform quality default.",
           "choices": [
             "auto",
             "high",
@@ -859,6 +1058,46 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "medium",
             "xhigh"
           ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Size",
+          "help": "Enter auto or WIDTHxHEIGHT. GIF supports only auto.",
+          "presets": [
+            "1024x1024",
+            "1280x960",
+            "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
+            "auto"
+          ],
+          "examples": [
+            "1024x1024",
+            "1024x1536",
+            "1536x1024",
+            "2048x2048",
+            "auto"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "output_format",
+                "op": "eq",
+                "value": "gif"
+              },
+              "constraints": {
+                "enum_values": [
+                  "auto"
+                ]
+              },
+              "message": "GIF currently supports only size=auto when size is provided"
+            }
+          ],
+          "default": "auto",
+          "pattern": "^(auto|[1-9][0-9]*[xX][1-9][0-9]*)$"
         },
         "svg.model": {
           "type": "string",
@@ -890,6 +1129,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--background <value>",
           "description": "Background",
+          "help": "transparent requires png or webp. Omitted output_format uses png.",
           "choices": [
             "auto",
             "opaque",
@@ -920,6 +1160,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--complexity <value>",
           "description": "Planning complexity",
+          "help": "Optional and independent of quality. Omit to use upstream default high; no platform default.",
           "choices": [
             "high",
             "low",
@@ -930,6 +1171,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-edit-markup <value>",
           "description": "Edit markup",
+          "help": "Independent transparent PNG layer for the first input image. HTTPS URL or Base64 PNG selected by markup_is_base64. Requires images; mutually exclusive with mask. Server checks PNG, alpha, corrected dimensions, <=50 MB and <=16777216 pixels.",
           "conditions": [
             {
               "if": {
@@ -957,12 +1199,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.markup_is_base64": {
           "type": "bool",
           "flags": "--extends-edit-markup-is-base64",
-          "description": "Markup is Base64"
+          "description": "Markup is Base64",
+          "help": "Set true for Base64 PNG markup; omit or false for HTTPS URL. The typed edit DTO validates this flag."
         },
         "extends.edit.mask": {
           "type": "string",
           "flags": "--extends-edit-mask <value>",
           "description": "Edit mask",
+          "help": "Optional URL or Base64 edit mask. Requires images, unsupported for gif/svg, and mutually exclusive with markup.",
           "conditions": [
             {
               "if": {
@@ -993,14 +1237,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.edit.mask_is_base64": {
           "type": "bool",
           "flags": "--extends-edit-mask-is-base64",
-          "description": "Mask is Base64"
+          "description": "Mask is Base64",
+          "help": "Set true for Base64 mask; omit or false for URL. The typed edit DTO validates this flag."
         },
         "frame_count": {
           "type": "integer",
           "flags": "--frame-count <value>",
           "description": "GIF frame count",
-          "min": 2,
-          "max": 16,
+          "help": "GIF only, integer 2-16. Omit to use upstream default 9; explicit zero is invalid.",
           "conditions": [
             {
               "if": {
@@ -1013,13 +1257,15 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "frame_count is only supported with gif"
             }
-          ]
+          ],
+          "min": 2,
+          "max": 16
         },
         "frame_duration_ms": {
           "type": "integer",
           "flags": "--frame-duration-ms <value>",
           "description": "GIF frame duration (ms)",
-          "min": 20,
+          "help": "GIF only, integer >=20. Omit to use upstream default 200. Preserve the submitted integer without rounding.",
           "conditions": [
             {
               "if": {
@@ -1032,14 +1278,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "frame_duration_ms is only supported with gif"
             }
-          ]
+          ],
+          "min": 20
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
-          "minItems": 1,
-          "maxItems": 14,
+          "help": "Temporary platform limit: 1-14 reference images. Full 16-image support awaits Aurora code fix.",
           "conditions": [
             {
               "if": {
@@ -1052,15 +1298,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "svg is text-to-image only; input images are not supported"
             }
-          ]
+          ],
+          "minItems": 1,
+          "maxItems": 14
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Number of images",
-          "default": 1,
-          "min": 1,
-          "max": 10,
           "conditions": [
             {
               "if": {
@@ -1073,14 +1318,16 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "svg requires max_images=1"
             }
-          ]
+          ],
+          "default": 1,
+          "min": 1,
+          "max": 10
         },
         "output_compression": {
           "type": "integer",
           "flags": "--output-compression <value>",
           "description": "Output compression",
-          "min": 0,
-          "max": 100,
+          "help": "Integer 0-100, including 0. Only set for jpeg or webp; omit for png.",
           "conditions": [
             {
               "if": {
@@ -1096,25 +1343,29 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "output_compression is only supported with jpeg or webp"
             }
-          ]
+          ],
+          "min": 0,
+          "max": 100
         },
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
-          "default": "png",
+          "help": "PNG/JPEG/WebP/GIF only. SVG is temporarily unavailable.",
           "choices": [
             "gif",
             "jpeg",
             "png",
             "svg",
             "webp"
-          ]
+          ],
+          "default": "png"
         },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
+          "help": "Optional. Omit to use upstream behavior; no platform quality default.",
           "choices": [
             "auto",
             "high",
@@ -1128,8 +1379,24 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "auto",
-          "pattern": "^(auto|[0-9]+[xX][0-9]+)$",
+          "help": "Enter auto or WIDTHxHEIGHT. GIF supports only auto.",
+          "presets": [
+            "1024x1024",
+            "1280x960",
+            "960x1280",
+            "1024x1536",
+            "1536x1024",
+            "1008x1792",
+            "1792x1008",
+            "auto"
+          ],
+          "examples": [
+            "1024x1024",
+            "1024x1536",
+            "1536x1024",
+            "2048x2048",
+            "auto"
+          ],
           "conditions": [
             {
               "if": {
@@ -1144,7 +1411,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "GIF currently supports only size=auto when size is provided"
             }
-          ]
+          ],
+          "default": "auto"
         },
         "svg.model": {
           "type": "string",
@@ -1176,16 +1444,18 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--generation-quality <value>",
           "description": "Generation quality",
-          "default": "medium",
+          "help": "Selects the SKU and output unit price independently of the output resolution.",
           "choices": [
             "low",
             "medium"
-          ]
+          ],
+          "default": "medium"
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
+          "help": "Omit for text-to-image generation. Provide 1 to 3 images for editing or reference-based generation. Valid inline images must be prepared as provider-accessible URLs.",
           "minItems": 0,
           "maxItems": 3
         },
@@ -1193,6 +1463,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Number of output images",
+          "help": "Request 1 to 10 images. Omitted or zero values fall back to 1 in code. Final billing must use the actual output count.",
           "default": 1,
           "min": 1,
           "max": 10
@@ -1201,16 +1472,18 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Output resolution",
-          "default": "2K",
+          "help": "Selects the SKU and output unit price. The current Router does not support 1.5K.",
           "choices": [
             "1K",
             "2K"
-          ]
+          ],
+          "default": "2K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Text-to-image aspect ratio",
+          "help": "Only for requests without reference images. The Provider defaults to 1:1 when omitted. Omit this field for editing; do not set a global size default.",
           "choices": [
             "16x9",
             "19.5x9",
@@ -1224,6 +1497,21 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "9x19.5",
+            "9x20"
+          ],
+          "examples": [
+            "1x1",
+            "16x9",
+            "9x16",
+            "4x3",
+            "3x4",
+            "3x2",
+            "2x3",
+            "2x1",
+            "1x2",
+            "19.5x9",
+            "9x19.5",
+            "20x9",
             "9x20"
           ],
           "conditions": [
@@ -1257,6 +1545,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-kling-settings-length <value>",
           "description": "Page length",
+          "help": "Ecommerce only. Defaults to medium when omitted.",
           "conditions": [
             {
               "if": {
@@ -1278,6 +1567,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-kling-settings-resolution <value>",
           "description": "Long image resolution",
+          "help": "Defaults to 1K when omitted.",
           "conditions": [
             {
               "if": {
@@ -1298,7 +1588,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-kling-settings-skill <value>",
           "description": "Long image type",
-          "default": "webpage",
+          "help": "Add 1 to 3 product images to use Ecommerce.",
           "conditions": [
             {
               "if": {
@@ -1323,14 +1613,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 ]
               }
             }
-          ]
+          ],
+          "default": "webpage"
         },
         "extends.kling.style_image_index": {
           "type": "integer",
           "flags": "--extends-kling-style-image-index <value>",
           "description": "Style reference image number",
-          "min": 1,
-          "max": 2,
+          "help": "Webpage only. Numbered from 1 in the reference images list.",
           "conditions": [
             {
               "if": {
@@ -1345,14 +1635,15 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 ]
               }
             }
-          ]
+          ],
+          "min": 1,
+          "max": 2
         },
         "extends.kling.subject_image_index": {
           "type": "integer",
           "flags": "--extends-kling-subject-image-index <value>",
           "description": "Subject reference image number",
-          "min": 1,
-          "max": 2,
+          "help": "Webpage only. Numbered from 1 in the reference images list.",
           "conditions": [
             {
               "if": {
@@ -1367,7 +1658,9 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 ]
               }
             }
-          ]
+          ],
+          "min": 1,
+          "max": 2
         },
         "images": {
           "type": "stringArray",
@@ -1379,7 +1672,6 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Image count",
-          "default": 1,
           "choices": [
             1,
             2,
@@ -1391,6 +1683,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             8,
             9
           ],
+          "default": 1,
           "min": 1,
           "max": 9
         },
@@ -1398,8 +1691,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Resolution",
-          "default": "2K",
-          "pattern": "^([Aa][Uu][Tt][Oo]|[248][Kk])$",
+          "help": "Standard images only. Omit for long images.",
           "conditions": [
             {
               "if": {
@@ -1415,14 +1707,15 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 ]
               }
             }
-          ]
+          ],
+          "default": "2K",
+          "pattern": "^([Aa][Uu][Tt][Oo]|[248][Kk])$"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "auto",
-          "pattern": "^(auto|1[x:]1|3[x:]2|2[x:]3|3[x:]4|4[x:]3|9[x:]16|16[x:]9|21[x:]9)$",
+          "help": "Standard images only. Omit for long images.",
           "conditions": [
             {
               "if": {
@@ -1444,7 +1737,9 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 ]
               }
             }
-          ]
+          ],
+          "default": "auto",
+          "pattern": "^(auto|1[x:]1|3[x:]2|2[x:]3|3[x:]4|4[x:]3|9[x:]16|16[x:]9|21[x:]9)$"
         }
       }
     },
@@ -1464,10 +1759,10 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Number of images",
-          "default": 1,
           "choices": [
             1
           ],
+          "default": 1,
           "min": 1,
           "max": 1
         },
@@ -1496,6 +1791,27 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
+          "help": "Aspect ratio (e.g. 16x9) or custom WxH pixel dimensions (655360 to 20000000 pixels).",
+          "presets": [
+            "1x1",
+            "16x9",
+            "9x16",
+            "4x3",
+            "3x4",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
+          "examples": [
+            "1x1",
+            "16x9",
+            "9x16",
+            "4x3",
+            "3x4",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
           "default": "1x1",
           "pattern": "^[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[+]?0*[1-9][0-9]*[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[xX][\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*[+]?0*[1-9][0-9]*[\\t\\n\\v\\f\\r \\p{Z}\\u{0085}]*$"
         }
@@ -1517,7 +1833,6 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Max images",
-          "default": 1,
           "choices": [
             1,
             2,
@@ -1534,7 +1849,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 1
         },
         "quality": {
           "type": "string",
@@ -1548,7 +1864,28 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size"
+          "description": "Size",
+          "help": "Aspect ratio (e.g. 16x9) or custom WxH pixel dimensions.",
+          "presets": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
+          "examples": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ]
         }
       }
     },
@@ -1567,7 +1904,6 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "Max Images",
-          "default": 1,
           "choices": [
             1,
             2,
@@ -1584,7 +1920,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 1
         },
         "quality": {
           "type": "string",
@@ -1598,7 +1935,28 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size"
+          "description": "Size",
+          "help": "Aspect ratio (e.g. 16x9) or custom WxH pixel dimensions.",
+          "presets": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
+          "examples": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ]
         }
       }
     },
@@ -1611,6 +1969,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--background <value>",
           "description": "background",
+          "help": "Optional; transparent requires an input image and PNG; auto is not accepted.",
           "choices": [
             "opaque",
             "transparent"
@@ -1619,12 +1978,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "extends.layer_decomposition": {
           "type": "bool",
           "flags": "--extends-layer-decomposition",
-          "description": "extends.layer_decomposition"
+          "description": "extends.layer_decomposition",
+          "help": "Layer separation switch; to activate, a single input image is required, with a fee charged per resolution."
         },
         "extends.optimize_prompt_options.mode": {
           "type": "string",
           "flags": "--extends-optimize-prompt-options-mode <value>",
           "description": "extends.optimize_prompt_options.mode",
+          "help": "Prompt word optimization mode.",
           "choices": [
             "fast",
             "standard"
@@ -1634,7 +1995,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "images",
-          "maxItems": 10,
+          "help": "Maximum 10 images for regular submissions; 1 image for submissions with split layers or transparent backgrounds. Submit via URL or Base64.",
           "conditions": [
             {
               "if": {
@@ -1658,24 +2019,28 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
                 "array_max_length": 1
               }
             }
-          ]
+          ],
+          "maxItems": 10
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
           "description": "max_images",
+          "help": "Normal single image; this field does not limit the number of layers returned upon splitting.",
           "min": 0,
           "max": 1
         },
         "metadata": {
           "type": "string",
           "flags": "--metadata <value>",
-          "description": "metadata"
+          "description": "metadata",
+          "help": "Business transparent transmission information, supports emojis."
         },
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "output_format",
+          "help": "Transparent backgrounds are only supported for PNG files.",
           "choices": [
             "jpeg",
             "png"
@@ -1699,12 +2064,42 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "quality",
+          "help": "The default setting is 2K for regular images and 1K for layered images; quality=auto is not supported; 1.5K is not yet available.",
+          "presets": [
+            "1K",
+            "2K"
+          ],
+          "examples": [
+            "1K",
+            "2K"
+          ],
           "default": "2K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
+          "help": "The proportion or size of ordinary live images is transmitted; layer splitting is omitted or set to auto. Ordinary auto is rejected by the adapter.",
+          "presets": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
+          "examples": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
           "conditions": [
             {
               "if": {
@@ -1723,7 +2118,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "watermark": {
           "type": "bool",
           "flags": "--watermark",
-          "description": "watermark"
+          "description": "watermark",
+          "help": "Watermark switch; if omitted, the current interface is set to false."
         }
       }
     },
@@ -1737,6 +2133,17 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--background <value>",
           "description": "Background",
+          "help": "Background mode for generation/editing. Not supported for layer decomposition.",
+          "presets": [
+            "auto",
+            "opaque",
+            "transparent"
+          ],
+          "examples": [
+            "auto",
+            "opaque",
+            "transparent"
+          ],
           "default": "auto"
         },
         "extends.layer_decomposition": {
@@ -1771,23 +2178,53 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--output-format <value>",
           "description": "Output format",
+          "help": "Output image format. Transparent background requires png.",
+          "presets": [
+            "png",
+            "jpeg"
+          ],
+          "examples": [
+            "png",
+            "jpeg"
+          ],
           "default": "png"
         },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
           "description": "Quality",
-          "default": "2K",
           "choices": [
             "1K",
             "1.5K",
             "2K"
-          ]
+          ],
+          "default": "2K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size"
+          "description": "Size",
+          "help": "Aspect ratio (e.g. 16x9) or pixel dimensions (921600 to 8294400 pixels, ratio 1:16 to 16:1). Use auto or omit for layer decomposition.",
+          "presets": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ],
+          "examples": [
+            "1x1",
+            "4x3",
+            "3x4",
+            "16x9",
+            "9x16",
+            "3x2",
+            "2x3",
+            "21x9"
+          ]
         }
       }
     }
@@ -1806,6 +2243,17 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
+          "help": "3–10 seconds for interpolation and extend. Omit for edit, upscale, or automatic mode with videos.",
+          "presets": [
+            5,
+            10,
+            15
+          ],
+          "examples": [
+            5,
+            10,
+            15
+          ],
           "default": 5,
           "min": 3,
           "max": 15
@@ -1814,6 +2262,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-omni-task <value>",
           "description": "Task mode",
+          "help": "Leave unset for automatic mode.",
           "choices": [
             "edit",
             "extend",
@@ -1826,12 +2275,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "First frame URL or Base64 data URI."
         },
         "images": {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "Reference images",
+          "help": "Edit and extend accept at most two references. Upscale accepts none.",
           "maxItems": 10
         },
         "last_frame_image": {
@@ -1843,13 +2294,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
+          "help": "Upscale requires an explicit 720P, 1080P or 4K target.",
           "choices": [
             "360P",
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "seed": {
           "type": "integer",
@@ -1860,16 +2312,18 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "16x9",
+          "help": "Omit for edit, extend, upscale, or automatic mode with videos.",
           "choices": [
             "16x9",
             "9x16"
-          ]
+          ],
+          "default": "16x9"
         },
         "videos": {
           "type": "stringArray",
           "flags": "--videos <value...>",
           "description": "Videos",
+          "help": "Edit, extend, and upscale require one source video.",
           "maxItems": 3
         }
       }
@@ -1882,7 +2336,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration"
+          "description": "Duration",
+          "help": "Supported range: 3 to 15 seconds.",
+          "presets": [
+            5,
+            10,
+            15
+          ],
+          "examples": [
+            5,
+            10,
+            15
+          ],
+          "default": 5
         },
         "images": {
           "type": "stringArray",
@@ -1904,12 +2370,34 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
-          "description": "resolution"
+          "description": "Resolution",
+          "presets": [
+            "360P",
+            "720P",
+            "1080P",
+            "4K"
+          ],
+          "examples": [
+            "360P",
+            "720P",
+            "1080P",
+            "4K"
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "size"
+          "description": "Aspect ratio",
+          "presets": [
+            "16x9",
+            "9x16"
+          ],
+          "examples": [
+            "16x9",
+            "9x16"
+          ],
+          "default": "16x9"
         }
       }
     },
@@ -1922,18 +2410,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "required": true,
           "choices": [
             "720P",
             "1080P",
             "2K",
             "4K"
-          ]
+          ],
+          "required": true
         },
         "videos": {
           "type": "urlArray",
           "flags": "--videos <url...>",
           "description": "Source video",
+          "help": "Provide one source video URL.",
           "required": true,
           "minItems": 1,
           "maxItems": 1
@@ -1949,7 +2438,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "presets": [
+            5,
+            6,
+            10,
+            15
+          ],
+          "examples": [
+            5,
+            6,
+            10,
+            15
+          ],
           "default": 6,
           "min": 1,
           "max": 15
@@ -1969,7 +2470,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P",
@@ -2002,20 +2502,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "reference-to-video supports 480P and 720P"
             }
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
-          "default": "16x9",
           "choices": [
             "16x9",
             "1x1",
             "2x3",
             "3x2",
             "9x16"
-          ]
+          ],
+          "default": "16x9"
         }
       },
       "requirements": [
@@ -2038,7 +2539,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "presets": [
+            5,
+            6,
+            10,
+            15
+          ],
+          "examples": [
+            5,
+            6,
+            10,
+            15
+          ],
           "default": 6,
           "min": 1,
           "max": 15
@@ -2052,7 +2565,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P",
@@ -2085,20 +2597,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "reference-to-video supports 480P and 720P"
             }
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
-          "default": "16x9",
           "choices": [
             "16x9",
             "1x1",
             "2x3",
             "3x2",
             "9x16"
-          ]
+          ],
+          "default": "16x9"
         }
       },
       "requirements": [
@@ -2121,7 +2634,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "help": "Supported range: 3 to 15 seconds.",
+          "presets": [
+            5,
+            10,
+            15
+          ],
+          "examples": [
+            5,
+            10,
+            15
+          ],
+          "default": 5,
           "min": 3,
           "max": 15
         },
@@ -2177,13 +2702,13 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--audios <value...>",
           "description": "Reference audio",
+          "help": "Up to 10 clips and 45 seconds in total. Unavailable in extend mode or with first/last frames.",
           "maxItems": 10
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "duration",
-          "default": -1,
           "choices": [
             -1,
             2,
@@ -2230,7 +2755,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             43,
             44,
             45
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -2241,13 +2767,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-omni-reference-task-type <value>",
           "description": "Task mode",
-          "default": "auto",
+          "help": "Reference requires reference media. Edit and extend require a video and adaptive size. Edit requires duration=-1.",
           "choices": [
             "auto",
             "edit",
             "extend",
             "reference"
-          ]
+          ],
+          "default": "auto"
         },
         "extends.output_format": {
           "type": "string",
@@ -2271,35 +2798,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "Cannot be combined with reference images, videos or audio."
         },
         "images": {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "Reference images",
+          "help": "Up to 50 images. Unavailable in extend mode or with first/last frames.",
           "maxItems": 50
         },
         "last_frame_image": {
           "type": "string",
           "flags": "--last-frame-image <value>",
-          "description": "Last frame"
+          "description": "Last frame",
+          "help": "Can be used on its own or with the first frame. Cannot be combined with reference media."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "1080P",
           "choices": [
             "480P",
             "720P",
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -2308,12 +2837,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "stringArray",
           "flags": "--videos <value...>",
           "description": "Reference videos",
+          "help": "Up to 10 videos and 45 seconds in total. Required in edit and extend modes.",
           "maxItems": 10
         }
       }
@@ -2328,13 +2859,13 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--audios <value...>",
           "description": "Reference audio",
+          "help": "Up to 10 clips and 45 seconds in total. Unavailable in extend mode or with first/last frames.",
           "maxItems": 10
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "duration",
-          "default": -1,
           "choices": [
             -1,
             2,
@@ -2381,7 +2912,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             43,
             44,
             45
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -2392,13 +2924,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-omni-reference-task-type <value>",
           "description": "Task mode",
-          "default": "auto",
+          "help": "Reference requires reference media. Edit and extend require a video and adaptive size. Edit requires duration=-1.",
           "choices": [
             "auto",
             "edit",
             "extend",
             "reference"
-          ]
+          ],
+          "default": "auto"
         },
         "extends.output_format": {
           "type": "string",
@@ -2422,35 +2955,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "Cannot be combined with reference images, videos or audio."
         },
         "images": {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "Reference images",
+          "help": "Up to 50 images. Unavailable in extend mode or with first/last frames.",
           "maxItems": 50
         },
         "last_frame_image": {
           "type": "string",
           "flags": "--last-frame-image <value>",
-          "description": "Last frame"
+          "description": "Last frame",
+          "help": "Can be used on its own or with the first frame. Cannot be combined with reference media."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "1080P",
           "choices": [
             "480P",
             "720P",
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -2459,12 +2994,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "stringArray",
           "flags": "--videos <value...>",
           "description": "Reference videos",
+          "help": "Up to 10 videos and 45 seconds in total. Required in edit and extend modes.",
           "maxItems": 10
         }
       }
@@ -2479,7 +3016,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 5,
           "choices": [
             3,
             4,
@@ -2494,7 +3030,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 5
         },
         "extends.audio": {
           "type": "bool",
@@ -2519,34 +3056,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First Frame Image"
+          "description": "First Frame Image",
+          "help": "Provide a reference image to run in image-to-video mode"
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last Frame Image"
+          "description": "Last Frame Image",
+          "help": "End frame for i2v mode only"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Size",
-          "default": "16x9",
+          "help": "Video aspect ratio",
           "choices": [
             "16x9",
             "1x1",
             "9x16"
-          ]
+          ],
+          "default": "16x9"
         }
       }
     },
@@ -2560,7 +3100,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "duration",
-          "default": 5,
           "choices": [
             3,
             4,
@@ -2591,6 +3130,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             29,
             30
           ],
+          "default": 5,
           "min": 3,
           "max": 30
         },
@@ -2598,6 +3138,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-kling-dynamic-range <value>",
           "description": "Dynamic range",
+          "help": "HDR requires an explicit resolution of 1080P or 4K. Omit for SDR.",
           "choices": [
             "hdr",
             "sdr"
@@ -2612,6 +3153,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "stringArray",
           "flags": "--images <value...>",
           "description": "Reference images",
+          "help": "Use reference images or first/last frames, but not both.",
           "maxItems": 10
         },
         "last_frame_image": {
@@ -2623,17 +3165,18 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "720P",
           "choices": [
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
+          "help": "Choose an aspect ratio for text-to-video; image references use auto when omitted.",
           "choices": [
             "16x9",
             "1x1",
@@ -2668,7 +3211,20 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "help": "Omit duration when editing a source video.",
+          "presets": [
+            5,
+            10,
+            15,
+            20
+          ],
+          "examples": [
+            5,
+            10,
+            15,
+            20
+          ],
           "min": 3,
           "max": 20
         },
@@ -2696,10 +3252,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "720P",
           "choices": [
             "720P"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
@@ -2740,7 +3296,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "presets": [
+            5,
+            10,
+            15,
+            30,
+            45
+          ],
+          "examples": [
+            5,
+            10,
+            15,
+            30,
+            45
+          ],
           "default": 5,
           "min": 3,
           "max": 45
@@ -2749,6 +3319,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--extends-kling-dynamic-range <value>",
           "description": "extends.kling.dynamic_range",
+          "help": "HDR requires an explicit 1080P resolution. Omit for SDR.",
           "choices": [
             "hdr",
             "sdr"
@@ -2757,27 +3328,30 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "string",
           "flags": "--first-frame-image <value>",
-          "description": "first_frame_image"
+          "description": "first_frame_image",
+          "help": "Required for image-to-video."
         },
         "last_frame_image": {
           "type": "string",
           "flags": "--last-frame-image <value>",
-          "description": "last_frame_image"
+          "description": "last_frame_image",
+          "help": "Optional. Requires first_frame_image."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "1080P",
           "choices": [
             "480P",
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
+          "help": "Defaults to 16x9 for text-to-video.",
           "choices": [
             "16x9",
             "1x1",
@@ -2809,7 +3383,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "presets": [
+            5,
+            10,
+            15,
+            30
+          ],
+          "examples": [
+            5,
+            10,
+            15,
+            30
+          ],
           "default": 5,
           "min": 4,
           "max": 30
@@ -2841,10 +3427,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "resolution",
-          "default": "1080P",
           "choices": [
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "seed": {
           "type": "integer",
@@ -2883,18 +3469,21 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "audio_url": {
           "type": "url",
           "flags": "--audio-url <url>",
-          "description": "Reference Audio"
+          "description": "Reference Audio",
+          "help": "Reference audio requires at least one reference image or video"
         },
         "audios": {
           "type": "urlArray",
           "flags": "--audios <url...>",
           "description": "Reference Audios",
+          "help": "Up to 3 audio inputs in total; reference audio requires an image or video",
           "maxItems": 3
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
+          "help": "4 to 15 seconds",
           "default": 5,
           "min": 4,
           "max": 15
@@ -2902,34 +3491,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First Frame"
+          "description": "First Frame",
+          "help": "Cannot be mixed with reference image, video or audio inputs"
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 9 images; cannot be mixed with first/last frame mode",
           "maxItems": 9
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last Frame"
+          "description": "Last Frame",
+          "help": "Optional; cannot be mixed with reference image, video or audio inputs"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "768P",
           "choices": [
             "768P",
             "2K"
-          ]
+          ],
+          "default": "768P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect Ratio",
-          "default": "16x9",
+          "help": "Text-to-video requires a fixed ratio; adaptive is for requests with visual input",
           "choices": [
             "16x9",
             "1x1",
@@ -2938,12 +3530,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "16x9"
         },
         "videos": {
           "type": "urlArray",
           "flags": "--videos <url...>",
           "description": "Reference Videos",
+          "help": "Up to 3 videos",
           "maxItems": 3
         }
       },
@@ -3024,7 +3618,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 6,
           "choices": [
             6,
             10
@@ -3043,7 +3636,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "1080P resolution only supports 6 seconds duration"
             }
-          ]
+          ],
+          "default": 6
         },
         "first_frame_image": {
           "type": "url",
@@ -3059,7 +3653,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "768P",
           "choices": [
             "768P",
             "1080P"
@@ -3105,7 +3698,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "10 seconds duration only supports 512P and 768P resolution"
             }
-          ]
+          ],
+          "default": "768P"
         }
       }
     },
@@ -3119,7 +3713,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 6,
           "choices": [
             6,
             10
@@ -3138,7 +3731,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "1080P resolution only supports 6 seconds duration"
             }
-          ]
+          ],
+          "default": 6
         },
         "first_frame_image": {
           "type": "url",
@@ -3149,7 +3743,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "768P",
           "choices": [
             "768P",
             "1080P"
@@ -3168,7 +3761,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "10 seconds duration only supports 768P resolution"
             }
-          ]
+          ],
+          "default": "768P"
         }
       }
     },
@@ -3188,7 +3782,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 4,
           "choices": [
             -1,
             4,
@@ -3203,7 +3796,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 4
         },
         "extends.audio": {
           "type": "bool",
@@ -3231,19 +3825,18 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -3252,7 +3845,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -3322,13 +3916,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--audios <url...>",
           "description": "Reference audios",
+          "help": "Up to 3 reference audio URLs; requires at least one reference image or video and cannot be combined with first/last frame",
           "maxItems": 3
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 5,
+          "help": "4-15 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -3343,44 +3938,49 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 5
         },
         "extends.audio": {
           "type": "bool",
           "flags": "--extends-audio",
-          "description": "Generate audio"
+          "description": "Generate audio",
+          "help": "Enable or disable synchronized generated audio; unset uses the provider default"
         },
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First frame image"
+          "description": "First frame image",
+          "help": "Optional image-to-video start frame; cannot be mixed with reference media"
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
+          "help": "Up to 9 reference image URLs; cannot be combined with first or last frame",
           "maxItems": 9
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last frame image"
+          "description": "Last frame image",
+          "help": "Optional end frame; requires first_frame_image"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
+          "help": "Fast maps explicit ratios to the correct upstream ratio/aspect_ratio field for each mode",
           "choices": [
             "16x9",
             "1x1",
@@ -3389,12 +3989,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
           "flags": "--videos <url...>",
           "description": "Reference videos",
+          "help": "Up to 3 reference video URLs; cannot be combined with first or last frame",
           "maxItems": 3
         }
       },
@@ -3465,7 +4067,6 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 4,
           "choices": [
             -1,
             4,
@@ -3480,7 +4081,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 4
         },
         "extends.audio": {
           "type": "bool",
@@ -3508,19 +4110,19 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "1080P",
+          "help": "Select the target output resolution. Base generation and GenOpt enhancement are billed separately.",
           "choices": [
             "720P",
             "1080P",
             "2K",
             "4K"
-          ]
+          ],
+          "default": "1080P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -3529,7 +4131,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -3549,13 +4152,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--audios <url...>",
           "description": "Reference audios",
+          "help": "Up to 3 reference audio URLs; requires at least one reference image or video and cannot be combined with first/last frame",
           "maxItems": 3
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 5,
+          "help": "4-15 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -3570,44 +4174,49 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             13,
             14,
             15
-          ]
+          ],
+          "default": 5
         },
         "extends.audio": {
           "type": "bool",
           "flags": "--extends-audio",
-          "description": "Generate audio"
+          "description": "Generate audio",
+          "help": "Enable or disable synchronized generated audio; unset uses the provider default"
         },
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First frame image"
+          "description": "First frame image",
+          "help": "Optional image-to-video start frame; cannot be combined with reference images, videos or audios"
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference images",
+          "help": "Up to 9 reference image URLs; cannot be combined with first or last frame",
           "maxItems": 9
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last frame image"
+          "description": "Last frame image",
+          "help": "Optional end frame; requires first_frame_image and cannot be combined with reference media"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
+          "help": "Adaptive lets the provider choose the aspect ratio",
           "choices": [
             "16x9",
             "1x1",
@@ -3616,12 +4225,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
           "flags": "--videos <url...>",
           "description": "Reference videos",
+          "help": "Up to 3 reference video URLs; cannot be combined with first or last frame",
           "maxItems": 3
         }
       },
@@ -3708,7 +4319,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": -1,
+          "help": "Fixed duration: 4-30 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -3738,7 +4349,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -3760,36 +4372,38 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Images",
+          "help": "Each image must have a width and height between 300 and 6000 pixels.",
           "maxItems": 30
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last frame"
+          "description": "Last frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -3798,7 +4412,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -3878,13 +4493,13 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "urlArray",
           "flags": "--audios <url...>",
           "description": "Reference Audio",
+          "help": "Up to 5 audio clips. Do not combine with first or last frames.",
           "maxItems": 5
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": -1,
           "choices": [
             -1,
             4,
@@ -3914,7 +4529,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -3936,34 +4552,36 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First Frame"
+          "description": "First Frame",
+          "help": "Do not combine first or last frames with reference media. Each image must have a width and height between 300 and 6000 pixels."
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Reference Images",
+          "help": "Up to 10 images. Do not combine with first or last frames. Each image must have a width and height between 300 and 6000 pixels.",
           "maxItems": 10
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last Frame"
+          "description": "Last Frame",
+          "help": "A first frame is required when a last frame is provided. Each image must have a width and height between 300 and 6000 pixels."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -3972,12 +4590,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
           "flags": "--videos <url...>",
           "description": "Reference Videos",
+          "help": "Up to 5 videos. Do not combine with first or last frames.",
           "maxItems": 5
         }
       },
@@ -4096,7 +4716,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": -1,
+          "help": "Fixed duration: 4-30 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -4126,7 +4746,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -4154,20 +4775,20 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "1080P",
-          "required": true,
+          "help": "Select the target output resolution. Base generation and GenOpt enhancement are billed separately.",
           "choices": [
             "720P",
             "1080P",
             "2K",
             "4K"
-          ]
+          ],
+          "default": "1080P",
+          "required": true
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -4176,7 +4797,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -4214,7 +4836,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": -1,
+          "help": "Fixed duration: 4-30 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -4244,7 +4866,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -4266,35 +4889,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Images",
+          "help": "Each image must have a width and height between 300 and 6000 pixels.",
           "maxItems": 30
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last frame"
+          "description": "Last frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "720P",
             "1080P",
             "4K"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -4303,7 +4928,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -4390,7 +5016,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": -1,
+          "help": "Fixed duration: 4-30 seconds; -1 means intelligent duration",
           "choices": [
             -1,
             4,
@@ -4420,7 +5046,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": -1
         },
         "extends.audio": {
           "type": "bool",
@@ -4442,35 +5069,37 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         "first_frame_image": {
           "type": "url",
           "flags": "--first-frame-image <url>",
-          "description": "First frame"
+          "description": "First frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
           "description": "Images",
+          "help": "Each image must have a width and height between 300 and 6000 pixels.",
           "maxItems": 30
         },
         "last_frame_image": {
           "type": "url",
           "flags": "--last-frame-image <url>",
-          "description": "Last frame"
+          "description": "Last frame",
+          "help": "Each image must have a width and height between 300 and 6000 pixels."
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
           "choices": [
             "480P",
             "720P",
             "1080P"
-          ]
+          ],
+          "default": "720P"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
           "choices": [
             "16x9",
             "1x1",
@@ -4479,7 +5108,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -4560,7 +5190,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 5,
+          "help": "In seconds. -1 selects automatic duration. Billing uses the actual generated duration.",
           "choices": [
             -1,
             2,
@@ -4592,12 +5222,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": 5
         },
         "extends.audio": {
           "type": "bool",
           "flags": "--extends-audio",
           "description": "Generate audio",
+          "help": "Turn off to generate a video without an audio track. This setting does not change the unit price.",
           "default": true
         },
         "extends.prompt_extend": {
@@ -4616,6 +5248,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--first-frame-image <value>",
           "description": "First frame image URL",
+          "help": "Enter an accessible image URL for image-to-video. This control does not upload local files. The API also accepts OSS URLs and image Data URLs.",
           "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
         },
         "images": {
@@ -4628,7 +5261,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--last-frame-image <value>",
           "description": "Last frame image URL (optional)",
-          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)",
+          "help": "A last frame requires a first frame. Leave this blank for first-frame-only image-to-video.",
           "conditions": [
             {
               "if": {
@@ -4640,23 +5273,25 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "A last frame requires a first frame."
             }
-          ]
+          ],
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "1080P",
           "choices": [
             "480P",
             "720P",
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "seed": {
           "type": "integer",
           "flags": "--seed <value>",
           "description": "Seed",
+          "help": "-1 selects a random seed. Using the same seed does not guarantee identical results.",
           "default": -1,
           "min": -1,
           "max": 2147483647
@@ -4665,7 +5300,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
+          "help": "adaptive selects the aspect ratio automatically. For image-to-video, use adaptive to match the input image.",
           "choices": [
             "16x9",
             "1x1",
@@ -4673,7 +5308,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",
@@ -4693,7 +5329,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "integer",
           "flags": "--duration <value>",
           "description": "Duration",
-          "default": 5,
+          "help": "In seconds. -1 selects automatic duration. Billing uses the actual generated duration.",
           "choices": [
             -1,
             2,
@@ -4725,12 +5361,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             28,
             29,
             30
-          ]
+          ],
+          "default": 5
         },
         "extends.audio": {
           "type": "bool",
           "flags": "--extends-audio",
           "description": "Generate audio",
+          "help": "Turn off to generate a video without an audio track. This setting does not change the unit price.",
           "default": true
         },
         "extends.prompt_extend": {
@@ -4749,6 +5387,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--first-frame-image <value>",
           "description": "First frame image URL",
+          "help": "Enter an accessible image URL for image-to-video. This control does not upload local files. The API also accepts OSS URLs and image Data URLs.",
           "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
         },
         "images": {
@@ -4761,7 +5400,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--last-frame-image <value>",
           "description": "Last frame image URL (optional)",
-          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)",
+          "help": "A last frame requires a first frame. Leave this blank for first-frame-only image-to-video.",
           "conditions": [
             {
               "if": {
@@ -4773,23 +5412,25 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
               },
               "message": "A last frame requires a first frame."
             }
-          ]
+          ],
+          "pattern": "^(https?://|oss://|data:image/(jpeg|png|bmp|webp);base64,)"
         },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "1080P",
           "choices": [
             "480P",
             "720P",
             "1080P"
-          ]
+          ],
+          "default": "1080P"
         },
         "seed": {
           "type": "integer",
           "flags": "--seed <value>",
           "description": "Seed",
+          "help": "-1 selects a random seed. Using the same seed does not guarantee identical results.",
           "default": -1,
           "min": -1,
           "max": 2147483647
@@ -4798,7 +5439,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "adaptive",
+          "help": "adaptive selects the aspect ratio automatically. For image-to-video, use adaptive to match the input image.",
           "choices": [
             "16x9",
             "1x1",
@@ -4806,7 +5447,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "4x3",
             "9x16",
             "adaptive"
-          ]
+          ],
+          "default": "adaptive"
         },
         "videos": {
           "type": "urlArray",

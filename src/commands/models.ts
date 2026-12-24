@@ -1,6 +1,6 @@
 import { IMAGE_MODEL_SCHEMA } from '../modalities/image.js';
 import { VIDEO_MODEL_SCHEMA } from '../modalities/video.js';
-import type { ModelFieldSpec, ModelSchema } from '../modalities/model-schema.js';
+import { fieldHints, type ModelFieldSpec, type ModelSchema } from '../modalities/model-schema.js';
 import { EXIT, makeReporter, reportFailure, type CommandDeps } from './gen.js';
 
 type ModalityName = 'image' | 'video';
@@ -74,6 +74,7 @@ export function runModelsShow(
     reporter.out(`prompt: ${formatPrompt(payload.prompt)}`);
     for (const field of fields) {
       reporter.out(`${field.flags}\t${field.type}${field.default !== undefined ? `\tdefault=${String(field.default)}` : ''}`);
+      for (const hint of fieldHints(field)) reporter.out(`  ${hint}`);
       if (field.choices?.length) reporter.out(`  choices: ${field.choices.join(', ')}`);
       if (field.constraints.length) reporter.out(`  constraints: ${field.constraints.join(', ')}`);
     }
@@ -110,6 +111,9 @@ function describeField(name: string, field: ModelFieldSpec) {
     flags: field.flags,
     type: field.type,
     description: field.description,
+    help: field.help,
+    presets: field.presets,
+    examples: field.examples,
     default: field.default,
     choices: field.choices,
     pattern: field.pattern,

@@ -34,6 +34,9 @@ export interface BaseFieldSpec {
   type: FieldType;
   flags: string;
   description: string;
+  help?: string;
+  presets?: readonly (string | number | boolean)[];
+  examples?: readonly (string | number | boolean)[];
   /** Key parsed by Commander; inferred from flags by default. */
   rawKey?: string;
   /** API request body field name; defaults to the key in fields. */
@@ -108,6 +111,18 @@ function mergeFieldForCommander(current: ModelFieldSpec, next: ModelFieldSpec): 
   return { ...current, choices: [...choices] };
 }
 
+export function fieldHints(field: ModelFieldSpec): string[] {
+  const hints: string[] = [];
+  if (field.help) hints.push(field.help);
+  if (field.presets?.length) hints.push('Common presets: ' + field.presets.join(', '));
+  for (const rule of field.conditions ?? []) {
+    const { field: name, op, value } = rule.if;
+    const when = [name, op, value].filter(part => part !== undefined).join(' ');
+    hints.push(rule.message || `When ${when}, apply ${JSON.stringify(rule.constraints)}`);
+  }
+  return hints;
+}
+
 export function buildModelGenOptions(schema: ModelSchema): Option[] {
   return buildModelGenOptionsForFields(schema, collectFieldsForCommander(schema));
 }
@@ -132,7 +147,10 @@ function buildModelGenOptionsForFields(
   const fields =
     fieldsForCommand instanceof Map ? fieldsForCommand : new Map(Object.entries(fieldsForCommand));
   for (const field of fields.values()) {
-    const option = new Option(field.flags, field.description);
+    const lines = [field.description];
+    if (field.min !== undefined && field.max !== undefined) lines.push(`Range: ${field.min}–${field.max}`);
+    lines.push(...fieldHints(field));
+    const option = new Option(field.flags, lines.join('  '));
     const choices = fieldChoicesAsStrings(field);
     if (choices) option.choices(choices);
     const fallback = defaultForField(field);

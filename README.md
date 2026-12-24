@@ -178,7 +178,7 @@ Common options:
 | Option | Description | Default |
 |---|---|---|
 | `-m, --model <model>` | Image model name | `gpt-image-2` |
-| `-q, --quality <quality>` | `low`, `medium`, or `high` (legacy flag) | Omitted |
+| `-q, --quality <quality>` | Common presets include `auto`, `low`, `medium`, and `high` | `auto` |
 | `-s, --size <size>` | `auto` or `<width>x<height>` | `auto` |
 | `-i, --image <url...>` | Reference image URL, repeatable, max 10 | None |
 | `-o, --out <dir>` | Download directory | `.` |
@@ -252,6 +252,9 @@ lkm video gen "A lighthouse at dawn" -m kling-4.5-preview
 
 Mode-specific defaults and incompatible parameter combinations are checked locally.
 `lkm models show <model> --json` includes conditional constraints and input requirements.
+Only `choices` restrict a field to a fixed list. The `presets` and `examples`
+fields suggest common values. For example, Kling 4.5 Preview accepts a
+7-second duration even though 7 is absent from its presets.
 
 ```sh
 lkm video gen --help

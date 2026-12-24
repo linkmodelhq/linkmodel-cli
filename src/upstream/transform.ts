@@ -1,3 +1,4 @@
+import { fieldMetadata } from './field-metadata.mjs';
 import type { ModelFieldSpec, ModelSchema, PromptSpec } from '../modalities/model-schema.js';
 import type { DisplayModel, UpstreamField, UpstreamParameterSchema } from './client.js';
 
@@ -33,7 +34,7 @@ function fieldType(field: UpstreamField): ModelFieldSpec['type'] {
     case 'boolean':
     case 'bool': return 'bool';
     case 'array': {
-      const values = field.enum_values ?? constraints.enum_values;
+      const values = constraints.enum_values ?? field.enum_values;
       if (Array.isArray(values) && values.length && values.every(value => typeof value === 'boolean')) return 'boolArray';
       return itemFormat === 'url' ? 'urlArray' : 'stringArray';
     }
@@ -62,36 +63,17 @@ function numberValue(field: UpstreamField, names: string[]): number | undefined 
   return undefined;
 }
 
-function choices(field: UpstreamField): readonly (string | number | boolean)[] | undefined {
-  const values = field.enum_values ?? field.constraints?.enum_values ?? field.enum ?? field.choices;
-  if (!Array.isArray(values) || !values.every((value) => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')) return undefined;
-  return values;
-}
-
-function defaultValue(field: UpstreamField): unknown {
-  return field.default ?? field.constraints?.default;
-}
-
-function fieldDescription(field: UpstreamField): string {
-  // Upstream English schemas can contain untranslated labels; keep CLI help English.
-  const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-  return [field.description, field.ui?.label, field.name]
-    .find((value): value is string => typeof value === 'string' && !!value.trim() && !cjk.test(value)) ?? field.name;
-}
-
 function toFieldSpec(field: UpstreamField): ModelFieldSpec {
   const type = fieldType(field);
-  const fallback = defaultValue(field);
+  const fallback = field.constraints?.default ?? field.default;
   const pattern = field.constraints?.regex ?? field.regex;
   return {
     type,
     flags: fieldFlags(field.name, type),
-    description: fieldDescription(field),
+    ...fieldMetadata(field),
     ...(typeof pattern === 'string' ? { pattern: pattern.replace(/\\x\{([0-9a-f]+)\}/gi, '\\u{$1}').replace(/\[:space:\]/g, '\\t\\n\\v\\f\\r ') } : {}),
-    ...(field.conditional_constraints?.length ? { conditions: field.conditional_constraints } : {}),
     ...(fallback !== undefined ? { default: fallback } : {}),
     ...(field.required === true ? { required: true } : {}),
-    ...(choices(field) ? { choices: choices(field) } : {}),
     ...(numberValue(field, ['min', 'minimum']) !== undefined ? { min: numberValue(field, ['min', 'minimum']) } : {}),
     ...(numberValue(field, ['max', 'maximum']) !== undefined ? { max: numberValue(field, ['max', 'maximum']) } : {}),
     ...(numberValue(field, ['min_length']) !== undefined ? { minLength: numberValue(field, ['min_length']) } : {}),

@@ -103,3 +103,25 @@ test('POSIX whitespace patterns retain ASCII and Unicode whitespace semantics', 
   assert.equal(pattern.test('a1x1'), false);
   assert.equal(pattern.test('\ufeff1x1'), false);
 });
+
+test('only constraint enums restrict input, while English hints remain optional', () => {
+  const schema = toModelSchema('image', models, {
+    'gpt-image-2': { fields: [
+      { name: 'size', type: 'string', enum_values: ['old'], default: 'old', constraints: { enum_values: [], default: 'auto' },
+        ui: { presets: ['auto'], examples: ['1280x720'], help: 'Choose dimensions.' } },
+      { name: 'format', type: 'string', constraints: { enum_values: ['png'] }, ui: { presets: ['jpg'], help: '\u4e2d' } },
+      { name: 'seconds', type: 'integer', ui: { presets: [5, 10] } },
+    ] },
+  });
+  const { size, format, seconds } = schema.models['gpt-image-2'].fields;
+  assert.equal(size.choices, undefined);
+  assert.equal(size.default, 'auto');
+  assert.deepEqual(size.presets, ['auto']);
+  assert.deepEqual(size.examples, ['1280x720']);
+  assert.equal(size.help, 'Choose dimensions.');
+  assert.deepEqual(format.choices, ['png']);
+  assert.equal(format.presets, undefined);
+  assert.equal(format.help, undefined);
+  assert.equal(seconds.default, undefined);
+  assert.deepEqual(seconds.examples, [5, 10]);
+});
