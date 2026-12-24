@@ -94,11 +94,11 @@ export const IMAGE_MODEL_SCHEMA: ModelSchema = withImageCompatibility({
       fields: {
         ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields,
         quality: {
-          ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields.quality,
+          // Keep the legacy flag for explicit requests only.
+          type: 'string',
           flags: '-q, --quality <quality>',
           description: 'image quality',
           choices: QUALITIES,
-          default: 'medium',
         },
         size: {
           ...GENERATED_IMAGE_MODEL_SCHEMA.models[DEFAULT_MODEL].fields.size,

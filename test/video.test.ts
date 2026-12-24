@@ -49,7 +49,8 @@ test('validateGen:prompt, enum, URL, and count constraints', () => {
   };
   assert.deepEqual(videoModality.validateGen('a drone shot', base), []);
   assert.deepEqual(videoModality.validateGen('   ', base), ['Prompt must not be empty']);
-  assert.ok(videoModality.validateGen('x'.repeat(2501), base)[0].includes('too long'));
+  assert.deepEqual(videoModality.validateGen('x'.repeat(5000), base), []);
+  assert.ok(videoModality.validateGen('x'.repeat(5001), base)[0].includes('too long'));
   assert.match(
     videoModality.validateGen('ok', { ...base, firstFrameImage: 'not-url' })[0],
     /first_frame_image/,

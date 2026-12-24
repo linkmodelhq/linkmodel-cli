@@ -89,6 +89,20 @@ export function withImageCompatibility(schema: ModelSchema): ModelSchema {
 
 export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
   const models = { ...schema.models };
+  // GenOpt upscales a source video and has no prompt parameter.
+  if (models.genopt) models.genopt = { ...models.genopt, prompt: { minLength: 0, maxLength: 0 } };
+  // Seedance still names legacy fields in its media-only requirements.
+  for (const name of ['seedance-2-5', 'seedance-2-5-genopt']) {
+    const model = models[name];
+    if (!model) continue;
+    const aliases: Record<string, string> = { image_list: 'images', video_list: 'videos' };
+    models[name] = {
+      ...model,
+      requirements: model.requirements?.map(rule => ({
+        ...rule, fields: rule.fields.map(field => aliases[field] ?? field),
+      })),
+    };
+  }
   const omni = models['gemini-omni-1.2-flash'];
   if (omni) models['gemini-omni-1.2-flash'] = {
     ...omni,
@@ -124,7 +138,7 @@ export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
       return errors;
     },
   };
-  for (const name of ['seedance-2-5-flash', 'kling-4.0']) {
+  for (const name of ['seedance-2-5-flash', 'kling-4.0', 'kling-4.5-preview']) {
     const model = models[name];
     if (!model) continue;
     models[name] = {
@@ -138,10 +152,11 @@ export function withVideoCompatibility(schema: ModelSchema): ModelSchema {
       },
     };
   }
-  for (const name of ['gemini-omni-1.2-flash', 'gemini-omni-flash-preview']) {
+  for (const name of ['gemini-omni-1.2-flash', 'gemini-omni-flash-preview', 'magi-2']) {
     const model = models[name];
     if (!model) continue;
-    const aliases = { image_list: 'images', video_list: 'videos' };
+    const aliases: Record<string, string> = { image_list: 'images', video_list: 'videos' };
+    if (name === 'magi-2') aliases.audio_list = 'audios';
     const fields = { ...model.fields };
     for (const [alias, canonical] of Object.entries(aliases)) {
       if (fields[canonical]) fields[alias] = {

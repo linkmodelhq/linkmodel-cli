@@ -99,12 +99,14 @@ test('new models expose model-specific flags and validate their defaults', () =>
   }
 });
 
-test('every built-in model has usable defaults and every generated pattern compiles during validation', () => {
+test('every built-in model accepts its minimal inputs and every generated pattern compiles during validation', () => {
   for (const schema of [IMAGE_MODEL_SCHEMA, VIDEO_MODEL_SCHEMA]) {
     for (const name of Object.keys(schema.models)) {
-      const opts = parseModelGenOptions(schema, { model: name });
-      assert.deepEqual(validateModelGen(schema, 'A landscape', opts), [], name);
-      assert.equal(typeof buildModelCreateRequest(schema, 'A landscape', opts).model, 'string');
+      const prompt = name === 'genopt' ? '' : 'A landscape';
+      const inputs = name === 'genopt' ? { resolution: '4K', videos: ['https://x/source.mp4'] } : {};
+      const opts = parseModelGenOptions(schema, { model: name, ...inputs });
+      assert.deepEqual(validateModelGen(schema, prompt, opts), [], name);
+      assert.equal(typeof buildModelCreateRequest(schema, prompt, opts).model, 'string');
     }
   }
 });
@@ -136,9 +138,10 @@ test('new video models validate limits and serialize nested options', () => {
   const body = buildModelCreateRequest(VIDEO_MODEL_SCHEMA, 'A landscape', magi);
   assert.equal(body.duration, 30);
   assert.deepEqual(body.extends, { audio: true });
-  assert.deepEqual(body.audio_list, ['https://example.com/audio.mp3']);
+  assert.equal('audio_list' in body, false);
+  assert.deepEqual(body.audios, ['https://example.com/audio.mp3']);
   assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...magi, duration: 31 }).length);
-  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...magi, audio_list: ['not-a-url'] }).length);
+  assert.ok(validateModelGen(VIDEO_MODEL_SCHEMA, 'A landscape', { ...magi, audios: ['not-a-url'] }).length);
 });
 
 test('MiniMax H3 Image rejects prompts containing only upstream whitespace', () => {
@@ -201,4 +204,30 @@ test('Nano Banana 3 enforces media limits, encoding alignment, and image output'
     { imageIsBase64: ['true'] }, { extendsResponseModalities: ['TEXT'] },
     { quality: '16K' }, { maxImages: '2' }, { outputCompression: '101' },
   ]) assert.ok(imageModality.validateGen('A landscape', image({ model, ...raw })).length, JSON.stringify(raw));
+});
+
+test('GenOpt requires one source video and a resolution, with no prompt in the payload', () => {
+  const raw = { model: 'genopt', resolution: '4K', videos: ['https://x/source.mp4'] };
+  assert.deepEqual(buildModelCreateRequest(VIDEO_MODEL_SCHEMA, '', video(raw)), raw);
+  assert.ok(videoModality.validateGen('unexpected', video(raw)).length);
+  for (const override of [{ resolution: undefined }, { videos: [] }, { videos: ['bad'] }, { videos: [...raw.videos, ...raw.videos] }]) {
+    assert.ok(videoModality.validateGen('', video({ ...raw, ...override })).length);
+  }
+});
+
+test('Seedance accepts media-only requests and enforces frame exclusions', () => {
+  for (const model of ['seedance-2-5', 'seedance-2-5-genopt', 'seedance-2-6', 'seedance-2-6-flash']) {
+    assert.ok(videoModality.validateGen('', video({ model })).length, model);
+    const opts = video({ model, images: ['https://x/a.png'] });
+    assert.deepEqual(videoModality.validateGen('', opts), [], model);
+    if (model.startsWith('seedance-2-6')) {
+      assert.ok(videoModality.validateGen('', { ...opts, first_frame_image: 'https://x/b.png' }).length);
+    }
+  }
+});
+
+test('Kling 4.5 requires a first frame when a last frame is specified', () => {
+  const raw = { model: 'kling-4.5-preview', lastFrameImage: 'https://x/end.png' };
+  assert.ok(videoModality.validateGen('Pan', video(raw)).length);
+  assert.deepEqual(videoModality.validateGen('Pan', video({ ...raw, firstFrameImage: 'https://x/start.png' })), []);
 });

@@ -120,6 +120,13 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   if (req.method === 'POST' && url.pathname === '/v1/videos/generations') {
     counts.create++;
     const body = JSON.parse(await readBody(req));
+    if (body.model === 'genopt') {
+      assert.deepEqual(body, { model: 'genopt', resolution: '4K', videos: ['https://x/source.mp4'] });
+    }
+    if (body.model === 'seedance-2-6') {
+      assert.deepEqual(body.images, ['https://x/ref.png']);
+      assert.equal(body.extends.audio, false);
+    }
     if (body.model === 'seedance-2-5-flash') {
       assert.equal(body.duration, 5);
       assert.equal(body.extends.audio, false);
@@ -308,6 +315,8 @@ test('CLI compatibility: conditional defaults, media-only upscale, booleans, and
     ['image', 'gen', 'Long page', '-m', 'kling-image-4.0', '--extends-kling-long-image', '--no-wait'],
     ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--video-list', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
     ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--videos', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
+    ['video', 'gen', '-m', 'genopt', '--videos', 'https://x/source.mp4', '--resolution', '4K', '--no-wait'],
+    ['video', 'gen', '-m', 'seedance-2-6', '--images', 'https://x/ref.png', '--no-extends-audio', '--no-wait'],
     ['video', 'gen', 'Typed fields', '-m', 'seedance-2-5-flash', '--duration', '5', '--no-extends-audio', '--no-wait'],
     ['video', 'gen', 'kling-case', '-m', 'kling-v3', '--extends-cfg-scale', '0.7', '--extends-audio', '--no-wait'],
   ];
@@ -322,6 +331,8 @@ test('CLI rejects incompatible new mode options before creating a task', async (
   for (const args of [
     ['image', 'gen', 'Long page', '-m', 'kling-image-4.0', '--extends-kling-long-image', '--quality', '2K'],
     ['video', 'gen', '-m', 'gemini-omni-1.2-flash', '--extends-omni-task', 'upscale', '--video-list', 'https://x/source.mp4'],
+    ['video', 'gen', '-m', 'genopt', '--resolution', '4K'],
+    ['video', 'gen', '-m', 'seedance-2-6-flash', '--images', 'https://x/ref.png', '--first-frame-image', 'https://x/first.png'],
     ['video', 'gen', 'A landscape', '-m', 'seedance-2-5-flash', '--duration', '5.5'],
   ]) {
     const result = await runCli(args);

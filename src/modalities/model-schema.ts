@@ -339,7 +339,8 @@ export function buildModelCreateRequest(
   opts: ModelGenOptions,
 ): Record<string, unknown> {
   const modelSpec = schema.models[opts.model] ?? schema.models[schema.defaultModel];
-  const body: Record<string, unknown> = { model: modelSpec.apiModel ?? opts.model, prompt };
+  const body: Record<string, unknown> = { model: modelSpec.apiModel ?? opts.model };
+  if (modelSpec.prompt.maxLength !== 0) body.prompt = prompt;
   for (const [key, field] of Object.entries(modelSpec.fields)) {
     const value = opts[key];
     if (value === undefined) continue;

@@ -24,7 +24,6 @@ const DEFAULT_MODEL = 'kling-3.0';
 const DURATIONS = ['4', '5', '6', '7', '8', '9', '10', '11', '12', '13'] as const;
 const RESOLUTIONS = ['480P', '720P'] as const;
 const SIZES = ['16x9', '1x1', '21x9', '3x4', '4x3', '9x16'] as const;
-const MAX_PROMPT_LENGTH = 2500;
 const MAX_AUDIOS = 3;
 const MAX_VIDEOS = 3;
 
@@ -48,7 +47,6 @@ export const VIDEO_MODEL_SCHEMA: ModelSchema = withVideoCompatibility({
     ...GENERATED_VIDEO_MODEL_SCHEMA.models,
     'seedance-2-0': {
       ...GENERATED_VIDEO_MODEL_SCHEMA.models['seedance-2-0'],
-      prompt: { minLength: 1, maxLength: MAX_PROMPT_LENGTH },
       fields: {
         ...seedance20GeneratedFields,
         duration: {

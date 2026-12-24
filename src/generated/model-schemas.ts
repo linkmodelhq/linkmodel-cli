@@ -6,8 +6,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
   "models": {
     "gemini-2.5-flash-image": {
       "prompt": {
-        "minLength": 1,
-        "maxLength": 100000
+        "minLength": 1
       },
       "fields": {
         "images": {
@@ -15,6 +14,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "flags": "--images <url...>",
           "description": "Reference Images",
           "maxItems": 10
+        },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "default": "png"
         },
         "quality": {
           "type": "string",
@@ -54,6 +59,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Reference Images",
           "minItems": 1,
           "maxItems": 10
+        },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "default": "png"
         },
         "quality": {
           "type": "string",
@@ -96,6 +107,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "minItems": 1,
           "maxItems": 10
         },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "default": "png"
+        },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
@@ -112,19 +129,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--size <value>",
           "description": "Aspect ratio",
-          "default": "16x9",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "4x5",
-            "5x4",
-            "9x16"
-          ]
+          "default": "16x9"
         }
       }
     },
@@ -139,6 +144,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Reference Images",
           "minItems": 1,
           "maxItems": 10
+        },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "default": "png"
         },
         "quality": {
           "type": "string",
@@ -487,7 +498,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
-          "description": "Reference image",
+          "description": "Reference Images",
           "minItems": 1,
           "maxItems": 10
         },
@@ -497,7 +508,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Number of images",
           "default": 1,
           "min": 1,
-          "max": 1
+          "max": 10
         },
         "output_format": {
           "type": "string",
@@ -505,18 +516,9 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Output format",
           "default": "png",
           "choices": [
-            "png"
-          ]
-        },
-        "quality": {
-          "type": "string",
-          "flags": "--quality <value>",
-          "description": "Quality",
-          "default": "medium",
-          "choices": [
-            "high",
-            "low",
-            "medium"
+            "jpeg",
+            "png",
+            "webp"
           ]
         },
         "size": {
@@ -524,16 +526,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "flags": "--size <value>",
           "description": "Size",
           "default": "auto",
-          "choices": [
-            "1024x1024",
-            "1024x1536",
-            "1536x1024",
-            "2048x1152",
-            "2048x2048",
-            "2160x3840",
-            "3840x2160",
-            "auto"
-          ]
+          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
         }
       }
     },
@@ -546,14 +539,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
-          "description": "Reference image",
+          "description": "Reference Images",
           "minItems": 1,
           "maxItems": 16
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
-          "description": "Number of images",
+          "description": "Number of Images",
           "default": 1,
           "min": 1,
           "max": 10
@@ -561,26 +554,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
-          "description": "Output format",
+          "description": "Output Format",
           "default": "png",
           "choices": [
             "jpeg",
             "png",
             "webp"
-          ]
-        },
-        "quality": {
-          "type": "string",
-          "flags": "--quality <value>",
-          "description": "Quality",
-          "default": "low",
-          "choices": [
-            "auto",
-            "high",
-            "low",
-            "max",
-            "medium",
-            "xhigh"
           ]
         },
         "size": {
@@ -589,16 +568,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Size",
           "default": "1024x1024",
           "choices": [
-            "1024x1024",
-            "1280x960",
-            "960x1280",
-            "1024x1536",
-            "1536x1024",
-            "1008x1792",
-            "1792x1008",
-            "auto"
-          ],
-          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
+            "1024x1024"
+          ]
         }
       }
     },
@@ -611,14 +582,14 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "images": {
           "type": "urlArray",
           "flags": "--images <url...>",
-          "description": "Reference image",
+          "description": "Reference Images",
           "minItems": 1,
           "maxItems": 16
         },
         "max_images": {
           "type": "integer",
           "flags": "--max-images <value>",
-          "description": "Number of images",
+          "description": "Number of Images",
           "default": 1,
           "min": 1,
           "max": 10
@@ -626,26 +597,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "output_format": {
           "type": "string",
           "flags": "--output-format <value>",
-          "description": "Output format",
+          "description": "Output Format",
           "default": "png",
           "choices": [
             "jpeg",
             "png",
             "webp"
-          ]
-        },
-        "quality": {
-          "type": "string",
-          "flags": "--quality <value>",
-          "description": "Quality",
-          "default": "low",
-          "choices": [
-            "auto",
-            "high",
-            "low",
-            "max",
-            "medium",
-            "xhigh"
           ]
         },
         "size": {
@@ -654,16 +611,8 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "description": "Size",
           "default": "1024x1024",
           "choices": [
-            "1024x1024",
-            "1280x960",
-            "960x1280",
-            "1024x1536",
-            "1536x1024",
-            "1008x1792",
-            "1792x1008",
-            "auto"
-          ],
-          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$"
+            "1024x1024"
+          ]
         }
       }
     },
@@ -909,28 +858,6 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "max",
             "medium",
             "xhigh"
-          ]
-        },
-        "size": {
-          "type": "string",
-          "flags": "--size <value>",
-          "description": "Size",
-          "default": "auto",
-          "pattern": "^(auto|[0-9]+[xX][0-9]+)$",
-          "conditions": [
-            {
-              "if": {
-                "field": "output_format",
-                "op": "eq",
-                "value": "gif"
-              },
-              "constraints": {
-                "enum_values": [
-                  "auto"
-                ]
-              },
-              "message": "GIF currently supports only size=auto when size is provided"
-            }
           ]
         },
         "svg.model": {
@@ -1621,17 +1548,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "9x16"
-          ]
+          "description": "Size"
         }
       }
     },
@@ -1681,17 +1598,7 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "size": {
           "type": "string",
           "flags": "--size <value>",
-          "description": "Size",
-          "choices": [
-            "16x9",
-            "1x1",
-            "21x9",
-            "2x3",
-            "3x2",
-            "3x4",
-            "4x3",
-            "9x16"
-          ]
+          "description": "Size"
         }
       }
     },
@@ -1792,16 +1699,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--quality <value>",
           "description": "quality",
-          "choices": [
-            "1K",
-            "2K"
-          ]
+          "default": "2K"
         },
         "size": {
           "type": "string",
           "flags": "--size <value>",
           "description": "size",
-          "pattern": "^(auto|[1-9][0-9]*x[1-9][0-9]*)$",
           "conditions": [
             {
               "if": {
@@ -1830,6 +1733,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
         "maxLength": 5000
       },
       "fields": {
+        "background": {
+          "type": "string",
+          "flags": "--background <value>",
+          "description": "Background",
+          "default": "auto"
+        },
         "extends.layer_decomposition": {
           "type": "bool",
           "flags": "--extends-layer-decomposition",
@@ -1858,6 +1767,12 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
           "min": 1,
           "max": 1
         },
+        "output_format": {
+          "type": "string",
+          "flags": "--output-format <value>",
+          "description": "Output format",
+          "default": "png"
+        },
         "quality": {
           "type": "string",
           "flags": "--quality <value>",
@@ -1868,6 +1783,11 @@ export const GENERATED_IMAGE_MODEL_SCHEMA: ModelSchema = {
             "1.5K",
             "2K"
           ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Size"
         }
       }
     }
@@ -1993,6 +1913,205 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       }
     },
+    "genopt": {
+      "prompt": {
+        "minLength": 1
+      },
+      "fields": {
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "required": true,
+          "choices": [
+            "720P",
+            "1080P",
+            "2K",
+            "4K"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Source video",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    "grok-imagine-video-1.5": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": 6,
+          "min": 1,
+          "max": 15
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "first_frame_image"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 7
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "720P",
+          "choices": [
+            "480P",
+            "720P",
+            "1080P"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "first_frame_image",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "480P",
+                  "720P"
+                ]
+              },
+              "message": "image-to-video supports 480P and 720P"
+            },
+            {
+              "if": {
+                "field": "images",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "480P",
+                  "720P"
+                ]
+              },
+              "message": "reference-to-video supports 480P and 720P"
+            }
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "default": "16x9",
+          "choices": [
+            "16x9",
+            "1x1",
+            "2x3",
+            "3x2",
+            "9x16"
+          ]
+        }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "first_frame_image and images are mutually exclusive"
+        }
+      ]
+    },
+    "grok-imagine-video-1.5-lite": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": 6,
+          "min": 1,
+          "max": 15
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "first_frame_image"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "720P",
+          "choices": [
+            "480P",
+            "720P",
+            "1080P"
+          ],
+          "conditions": [
+            {
+              "if": {
+                "field": "first_frame_image",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "480P",
+                  "720P"
+                ]
+              },
+              "message": "image-to-video supports 480P and 720P"
+            },
+            {
+              "if": {
+                "field": "images",
+                "op": "not_empty"
+              },
+              "constraints": {
+                "enum_values": [
+                  "480P",
+                  "720P"
+                ]
+              },
+              "message": "reference-to-video supports 480P and 720P"
+            }
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "default": "16x9",
+          "choices": [
+            "16x9",
+            "1x1",
+            "2x3",
+            "3x2",
+            "9x16"
+          ]
+        }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "first_frame_image and images are mutually exclusive"
+        }
+      ]
+    },
     "happyhorse-1.0": {
       "prompt": {
         "minLength": 1,
@@ -2045,6 +2164,308 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "flags": "--videos <url...>",
           "description": "videos",
           "maxItems": 3
+        }
+      }
+    },
+    "happywan": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 25000
+      },
+      "fields": {
+        "audios": {
+          "type": "stringArray",
+          "flags": "--audios <value...>",
+          "description": "Reference audio",
+          "maxItems": 10
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": -1,
+          "choices": [
+            -1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio"
+        },
+        "extends.omni_reference_task_type": {
+          "type": "string",
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Task mode",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
+          ]
+        },
+        "extends.output_format": {
+          "type": "string",
+          "flags": "--extends-output-format <value>",
+          "description": "Output format",
+          "choices": [
+            "mov",
+            "mp4"
+          ]
+        },
+        "extends.return_last_frame": {
+          "type": "bool",
+          "flags": "--extends-return-last-frame",
+          "description": "Return last frame"
+        },
+        "extends.watermark": {
+          "type": "bool",
+          "flags": "--extends-watermark",
+          "description": "Watermark"
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "Reference images",
+          "maxItems": 50
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "1080P",
+          "choices": [
+            "480P",
+            "720P",
+            "1080P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "stringArray",
+          "flags": "--videos <value...>",
+          "description": "Reference videos",
+          "maxItems": 10
+        }
+      }
+    },
+    "happywan-prime": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 25000
+      },
+      "fields": {
+        "audios": {
+          "type": "stringArray",
+          "flags": "--audios <value...>",
+          "description": "Reference audio",
+          "maxItems": 10
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": -1,
+          "choices": [
+            -1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio"
+        },
+        "extends.omni_reference_task_type": {
+          "type": "string",
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Task mode",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
+          ]
+        },
+        "extends.output_format": {
+          "type": "string",
+          "flags": "--extends-output-format <value>",
+          "description": "Output format",
+          "choices": [
+            "mov",
+            "mp4"
+          ]
+        },
+        "extends.return_last_frame": {
+          "type": "bool",
+          "flags": "--extends-return-last-frame",
+          "description": "Return last frame"
+        },
+        "extends.watermark": {
+          "type": "bool",
+          "flags": "--extends-watermark",
+          "description": "Watermark"
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "First frame"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "Reference images",
+          "maxItems": 50
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "Last frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "1080P",
+          "choices": [
+            "480P",
+            "720P",
+            "1080P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "stringArray",
+          "flags": "--videos <value...>",
+          "description": "Reference videos",
+          "maxItems": 10
         }
       }
     },
@@ -2112,7 +2533,8 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "default": "720P",
           "choices": [
             "720P",
-            "1080P"
+            "1080P",
+            "4K"
           ]
         },
         "size": {
@@ -2309,22 +2731,80 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       ]
     },
+    "kling-4.5-preview": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 22000
+      },
+      "fields": {
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "duration",
+          "default": 5,
+          "min": 3,
+          "max": 45
+        },
+        "extends.kling.dynamic_range": {
+          "type": "string",
+          "flags": "--extends-kling-dynamic-range <value>",
+          "description": "extends.kling.dynamic_range",
+          "choices": [
+            "hdr",
+            "sdr"
+          ]
+        },
+        "first_frame_image": {
+          "type": "string",
+          "flags": "--first-frame-image <value>",
+          "description": "first_frame_image"
+        },
+        "last_frame_image": {
+          "type": "string",
+          "flags": "--last-frame-image <value>",
+          "description": "last_frame_image"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "resolution",
+          "default": "1080P",
+          "choices": [
+            "480P",
+            "1080P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "size",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16"
+          ]
+        }
+      }
+    },
     "magi-2": {
       "prompt": {
         "minLength": 1,
         "maxLength": 15000
       },
       "fields": {
-        "audio_list": {
-          "type": "urlArray",
-          "flags": "--audio-list <url...>",
-          "description": "Reference audio clips",
-          "maxItems": 5
-        },
         "audio_url": {
           "type": "url",
           "flags": "--audio-url <url>",
           "description": "Reference audio URL"
+        },
+        "audios": {
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Reference audio clips",
+          "maxItems": 5
         },
         "duration": {
           "type": "integer",
@@ -2345,9 +2825,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "First frame",
           "pattern": "^https://[^/]+"
         },
-        "image_list": {
+        "images": {
           "type": "urlArray",
-          "flags": "--image-list <url...>",
+          "flags": "--images <url...>",
           "description": "Reference images",
           "maxItems": 10
         },
@@ -2386,9 +2866,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "9x16"
           ]
         },
-        "video_list": {
+        "videos": {
           "type": "urlArray",
-          "flags": "--video-list <url...>",
+          "flags": "--videos <url...>",
           "description": "Reference videos",
           "maxItems": 5
         }
@@ -2694,14 +3174,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
     },
     "seedance-2-0": {
       "prompt": {
-        "minLength": 0,
-        "maxLength": 2500
+        "minLength": 1,
+        "maxLength": 5000
       },
       "fields": {
         "audios": {
-          "type": "stringArray",
-          "flags": "--audios <value...>",
-          "description": "audios",
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Reference audios",
           "maxItems": 3
         },
         "duration": {
@@ -2737,9 +3217,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "First Frame Image"
         },
         "images": {
-          "type": "stringArray",
-          "flags": "--images <value...>",
-          "description": "images",
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Reference images",
           "maxItems": 9
         },
         "last_frame_image": {
@@ -2780,7 +3260,57 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "videos",
           "maxItems": 3
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        }
+      ]
     },
     "seedance-2-0-fast": {
       "prompt": {
@@ -2919,6 +3449,96 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       ]
     },
+    "seedance-2-0-genopt": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "fields": {
+        "audios": {
+          "type": "stringArray",
+          "flags": "--audios <value...>",
+          "description": "audios",
+          "maxItems": 3
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": 4,
+          "choices": [
+            -1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "first_frame_image": {
+          "type": "url",
+          "flags": "--first-frame-image <url>",
+          "description": "First Frame Image"
+        },
+        "images": {
+          "type": "stringArray",
+          "flags": "--images <value...>",
+          "description": "images",
+          "maxItems": 9
+        },
+        "last_frame_image": {
+          "type": "url",
+          "flags": "--last-frame-image <url>",
+          "description": "Last Frame Image"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "1080P",
+          "choices": [
+            "720P",
+            "1080P",
+            "2K",
+            "4K"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "videos",
+          "maxItems": 3
+        }
+      }
+    },
     "seedance-2-0-mini": {
       "prompt": {
         "minLength": 1,
@@ -3033,6 +3653,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         {
           "type": "mutually_exclusive",
           "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
             "videos",
             "first_frame_image"
           ],
@@ -3049,6 +3677,14 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         {
           "type": "mutually_exclusive",
           "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
             "videos",
             "last_frame_image"
           ],
@@ -3058,7 +3694,396 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
     },
     "seedance-2-5": {
       "prompt": {
-        "minLength": 0
+        "minLength": 0,
+        "maxLength": 15000
+      },
+      "fields": {
+        "audios": {
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Audios",
+          "maxItems": 10
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": -1,
+          "choices": [
+            -1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "extends.omni_reference_task_type": {
+          "type": "string",
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Omni reference task type",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
+          ]
+        },
+        "first_frame_image": {
+          "type": "url",
+          "flags": "--first-frame-image <url>",
+          "description": "First frame"
+        },
+        "images": {
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Images",
+          "maxItems": 30
+        },
+        "last_frame_image": {
+          "type": "url",
+          "flags": "--last-frame-image <url>",
+          "description": "Last frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "720P",
+          "choices": [
+            "480P",
+            "720P",
+            "1080P",
+            "4K"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Videos",
+          "maxItems": 10
+        }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        },
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image",
+            "image_list",
+            "video_list"
+          ],
+          "message": "prompt or reference media is required"
+        }
+      ]
+    },
+    "seedance-2-5-flash": {
+      "prompt": {
+        "minLength": 1,
+        "maxLength": 15000
+      },
+      "fields": {
+        "audios": {
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Reference Audio",
+          "maxItems": 5
+        },
+        "duration": {
+          "type": "integer",
+          "flags": "--duration <value>",
+          "description": "Duration",
+          "default": -1,
+          "choices": [
+            -1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "extends.omni_reference_task_type": {
+          "type": "string",
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Omni reference task type",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
+          ]
+        },
+        "first_frame_image": {
+          "type": "url",
+          "flags": "--first-frame-image <url>",
+          "description": "First Frame"
+        },
+        "images": {
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Reference Images",
+          "maxItems": 10
+        },
+        "last_frame_image": {
+          "type": "url",
+          "flags": "--last-frame-image <url>",
+          "description": "Last Frame"
+        },
+        "resolution": {
+          "type": "string",
+          "flags": "--resolution <value>",
+          "description": "Resolution",
+          "default": "720P",
+          "choices": [
+            "480P",
+            "720P"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Reference Videos",
+          "maxItems": 5
+        }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "First/last frame mode cannot be combined with reference media."
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        }
+      ]
+    },
+    "seedance-2-5-genopt": {
+      "prompt": {
+        "minLength": 0,
+        "maxLength": 15000
       },
       "fields": {
         "audios": {
@@ -3129,11 +4154,12 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
-          "default": "720P",
+          "default": "1080P",
+          "required": true,
           "choices": [
-            "480P",
             "720P",
             "1080P",
+            "2K",
             "4K"
           ]
         },
@@ -3172,16 +4198,17 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
         }
       ]
     },
-    "seedance-2-5-flash": {
+    "seedance-2-6": {
       "prompt": {
-        "minLength": 1
+        "minLength": 0,
+        "maxLength": 15000
       },
       "fields": {
         "audios": {
-          "type": "stringArray",
-          "flags": "--audios <value...>",
-          "description": "Reference Audio",
-          "maxItems": 5
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Audios",
+          "maxItems": 10
         },
         "duration": {
           "type": "integer",
@@ -3225,21 +4252,32 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Generate audio",
           "default": true
         },
-        "first_frame_image": {
+        "extends.omni_reference_task_type": {
           "type": "string",
-          "flags": "--first-frame-image <value>",
-          "description": "First Frame"
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Omni reference task type",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
+          ]
+        },
+        "first_frame_image": {
+          "type": "url",
+          "flags": "--first-frame-image <url>",
+          "description": "First frame"
         },
         "images": {
-          "type": "stringArray",
-          "flags": "--images <value...>",
-          "description": "Reference Images",
-          "maxItems": 10
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Images",
+          "maxItems": 30
         },
         "last_frame_image": {
-          "type": "string",
-          "flags": "--last-frame-image <value>",
-          "description": "Last Frame"
+          "type": "url",
+          "flags": "--last-frame-image <url>",
+          "description": "Last frame"
         },
         "resolution": {
           "type": "string",
@@ -3247,8 +4285,9 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "description": "Resolution",
           "default": "720P",
           "choices": [
-            "480P",
-            "720P"
+            "720P",
+            "1080P",
+            "4K"
           ]
         },
         "size": {
@@ -3267,10 +4306,10 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           ]
         },
         "videos": {
-          "type": "stringArray",
-          "flags": "--videos <value...>",
-          "description": "Reference Videos",
-          "maxItems": 5
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Videos",
+          "maxItems": 10
         }
       },
       "requirements": [
@@ -3280,7 +4319,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "first_frame_image",
             "audios"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "First frame image cannot be used with reference audios"
         },
         {
           "type": "mutually_exclusive",
@@ -3288,7 +4327,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "last_frame_image",
             "audios"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "Last frame image cannot be used with reference audios"
         },
         {
           "type": "mutually_exclusive",
@@ -3296,7 +4335,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "first_frame_image",
             "images"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "First frame image cannot be used with reference images"
         },
         {
           "type": "mutually_exclusive",
@@ -3304,7 +4343,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "first_frame_image",
             "videos"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "First frame image cannot be used with reference videos"
         },
         {
           "type": "mutually_exclusive",
@@ -3312,7 +4351,7 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "last_frame_image",
             "images"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "Last frame image cannot be used with reference images"
         },
         {
           "type": "mutually_exclusive",
@@ -3320,29 +4359,84 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
             "last_frame_image",
             "videos"
           ],
-          "message": "First/last frame mode cannot be combined with reference media."
+          "message": "Last frame image cannot be used with reference videos"
+        },
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image",
+            "images",
+            "videos",
+            "audios"
+          ],
+          "message": "prompt or reference media is required"
         }
       ]
     },
-    "wan2.6": {
+    "seedance-2-6-flash": {
       "prompt": {
-        "minLength": 1,
-        "maxLength": 2000
+        "minLength": 0,
+        "maxLength": 15000
       },
       "fields": {
-        "audio_url": {
-          "type": "url",
-          "flags": "--audio-url <url>",
-          "description": "audio_url"
+        "audios": {
+          "type": "urlArray",
+          "flags": "--audios <url...>",
+          "description": "Audios",
+          "maxItems": 10
         },
         "duration": {
           "type": "integer",
           "flags": "--duration <value>",
-          "description": "duration",
+          "description": "Duration",
+          "default": -1,
           "choices": [
+            -1,
+            4,
             5,
+            6,
+            7,
+            8,
+            9,
             10,
-            15
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "extends.audio": {
+          "type": "bool",
+          "flags": "--extends-audio",
+          "description": "Generate audio",
+          "default": true
+        },
+        "extends.omni_reference_task_type": {
+          "type": "string",
+          "flags": "--extends-omni-reference-task-type <value>",
+          "description": "Omni reference task type",
+          "choices": [
+            "auto",
+            "edit",
+            "extend",
+            "reference"
           ]
         },
         "first_frame_image": {
@@ -3350,17 +4444,111 @@ export const GENERATED_VIDEO_MODEL_SCHEMA: ModelSchema = {
           "flags": "--first-frame-image <url>",
           "description": "First frame"
         },
+        "images": {
+          "type": "urlArray",
+          "flags": "--images <url...>",
+          "description": "Images",
+          "maxItems": 30
+        },
+        "last_frame_image": {
+          "type": "url",
+          "flags": "--last-frame-image <url>",
+          "description": "Last frame"
+        },
         "resolution": {
           "type": "string",
           "flags": "--resolution <value>",
           "description": "Resolution",
           "default": "720P",
           "choices": [
+            "480P",
             "720P",
             "1080P"
           ]
+        },
+        "size": {
+          "type": "string",
+          "flags": "--size <value>",
+          "description": "Aspect ratio",
+          "default": "adaptive",
+          "choices": [
+            "16x9",
+            "1x1",
+            "21x9",
+            "3x4",
+            "4x3",
+            "9x16",
+            "adaptive"
+          ]
+        },
+        "videos": {
+          "type": "urlArray",
+          "flags": "--videos <url...>",
+          "description": "Videos",
+          "maxItems": 10
         }
-      }
+      },
+      "requirements": [
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "audios"
+          ],
+          "message": "First frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "audios"
+          ],
+          "message": "Last frame image cannot be used with reference audios"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "images"
+          ],
+          "message": "First frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "first_frame_image",
+            "videos"
+          ],
+          "message": "First frame image cannot be used with reference videos"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "images"
+          ],
+          "message": "Last frame image cannot be used with reference images"
+        },
+        {
+          "type": "mutually_exclusive",
+          "fields": [
+            "last_frame_image",
+            "videos"
+          ],
+          "message": "Last frame image cannot be used with reference videos"
+        },
+        {
+          "type": "one_of_required",
+          "fields": [
+            "prompt",
+            "first_frame_image",
+            "images",
+            "videos",
+            "audios"
+          ],
+          "message": "prompt or reference media is required"
+        }
+      ]
     },
     "wan3.0-video": {
       "prompt": {

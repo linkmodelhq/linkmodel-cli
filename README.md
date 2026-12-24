@@ -178,7 +178,7 @@ Common options:
 | Option | Description | Default |
 |---|---|---|
 | `-m, --model <model>` | Image model name | `gpt-image-2` |
-| `-q, --quality <quality>` | `low`, `medium`, or `high` | `medium` |
+| `-q, --quality <quality>` | `low`, `medium`, or `high` (legacy flag) | Omitted |
 | `-s, --size <size>` | `auto` or `<width>x<height>` | `auto` |
 | `-i, --image <url...>` | Reference image URL, repeatable, max 10 | None |
 | `-o, --out <dir>` | Download directory | `.` |
@@ -239,6 +239,15 @@ lkm video gen -m gemini-omni-1.2-flash \
   --extends-omni-task upscale \
   --videos https://example.com/source.mp4 \
   --resolution 4K
+```
+
+GenOpt requires one source video and a target resolution. Omit the prompt.
+Seedance 2.6 also supports reference media without a prompt.
+
+```sh
+lkm video gen -m genopt --videos https://example.com/source.mp4 --resolution 4K
+lkm video gen -m seedance-2-6 --images https://example.com/reference.png
+lkm video gen "A lighthouse at dawn" -m kling-4.5-preview
 ```
 
 Mode-specific defaults and incompatible parameter combinations are checked locally.
