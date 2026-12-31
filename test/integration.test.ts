@@ -16,7 +16,7 @@ const FAST_SCHEDULE = JSON.stringify([{ until: 0, interval: 50 }]);
 
 // ---------- mock linkmodel server ----------
 
-const counts = { authCheck: 0, create: 0, query: 0 };
+const counts = { authCheck: 0, create: 0, query: 0, lateResponses: 0 };
 let origin = '';
 let server: http.Server;
 
@@ -171,6 +171,17 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     counts.query++;
     const taskId = decodeURIComponent(url.pathname.slice('/v1/images/generations/'.length));
     // Query endpoint uses message, covering the other half of envelope compatibility.
+    if (taskId === 'task-late-success') {
+      const timer = setTimeout(() => {
+        counts.lateResponses++;
+        sendJson(res, 200, {
+          code: 0,
+          data: { task_id: taskId, status: 'Success', output_images: [`${origin}/img/1.png`] },
+        });
+      }, 1_000);
+      res.once('close', () => clearTimeout(timer));
+      return;
+    }
     if (taskId === 'task-ok') {
       return sendJson(res, 200, {
         code: 0,
@@ -685,6 +696,17 @@ test('gen Polling timeout.:exit code 4,keeps task_id and suggests checking statu
   assert.match(r.stderr, /Timed out after/);
   assert.match(r.stderr, /task-slow/);
   assert.match(r.stderr, /lkm image status task-slow/);
+});
+
+test('status --wait times out an in-flight query and keeps the task ID', async () => {
+  const previousQueries = counts.query;
+  const r = await runCli([
+    'image', 'status', 'task-late-success', '--wait', '--timeout', '0.005', '--no-download', '--json',
+  ]);
+  assert.equal(r.code, 4, r.stdout || r.stderr);
+  assert.equal(JSON.parse(r.stdout).task_id, 'task-late-success');
+  assert.equal(counts.query, previousQueries + 1);
+  assert.equal(counts.lateResponses, 0);
 });
 
 test('video gen Polling timeout.:suggests video status check', async () => {

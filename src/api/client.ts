@@ -1,3 +1,4 @@
+import { setTimeout as sleepWithSignal } from 'node:timers/promises';
 import { parseEnvelope, withRequestId, type Envelope } from './envelope.js';
 import { isTaskStatus, type CreateTaskData, type TaskStatusData } from './types.js';
 import { PACKAGE_NAME, VERSION } from '../generated/version.js';
@@ -47,12 +48,12 @@ export interface LinkmodelClientOptions {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
   /** Backoff sleep function; tests can inject a fake implementation. */
-  sleep?: (ms: number) => Promise<void>;
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   maxRetries?: number;
   requestTimeoutMs?: number;
 }
 
-const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const defaultSleep = (ms: number, signal?: AbortSignal) => sleepWithSignal(ms, undefined, { signal });
 
 export function buildClientHeaders(apiKey: string, body?: unknown): Record<string, string> {
   return {
@@ -69,7 +70,7 @@ export class LinkmodelClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
-  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
   private readonly maxRetries: number;
   private readonly requestTimeoutMs: number;
 
@@ -97,9 +98,11 @@ export class LinkmodelClient {
   async queryTask<TData extends TaskStatusData>(
     path: string,
     taskId: string,
+    signal?: AbortSignal,
   ): Promise<Envelope<TData>> {
-    const env = await this.requestWithRetry(() =>
-      this.request<TData>('GET', `${path}/${encodeURIComponent(taskId)}`),
+    const env = await this.requestWithRetry(
+      () => this.request<TData>('GET', `${path}/${encodeURIComponent(taskId)}`, undefined, signal),
+      signal,
     );
     // Do not silently downgrade: unknown task status throws with request_id.
     if (!isTaskStatus(env.data?.status)) {
@@ -117,16 +120,18 @@ export class LinkmodelClient {
    * - Only 5xx and network errors use exponential backoff (500ms -> 1s -> 2s), up to 3 retries.
    * - 4xx and business errors (HTTP 200 with non-zero code) are never retried.
    */
-  private async requestWithRetry<T>(fn: () => Promise<Envelope<T>>): Promise<Envelope<T>> {
+  private async requestWithRetry<T>(fn: () => Promise<Envelope<T>>, signal?: AbortSignal): Promise<Envelope<T>> {
     let attempt = 0;
     for (;;) {
+      signal?.throwIfAborted();
       try {
         return await fn();
       } catch (err) {
+        signal?.throwIfAborted();
         const retryable =
           err instanceof NetworkError || (err instanceof ApiError && err.status >= 500);
         if (!retryable || attempt >= this.maxRetries) throw err;
-        await this.sleep(RETRY_BASE_DELAY_MS * 2 ** attempt);
+        await this.sleep(RETRY_BASE_DELAY_MS * 2 ** attempt, signal);
         attempt++;
       }
     }
@@ -136,8 +141,10 @@ export class LinkmodelClient {
     method: 'GET' | 'POST',
     path: string,
     body?: unknown,
+    signal?: AbortSignal,
   ): Promise<Envelope<T>> {
     const url = `${this.baseUrl}${path}`;
+    const requestTimeout = AbortSignal.timeout(this.requestTimeoutMs);
     let res: Response;
     let text: string;
     // Request and body read must be inside the same try; AbortSignal still applies after response headers arrive.
@@ -147,7 +154,7 @@ export class LinkmodelClient {
         method,
         headers: buildClientHeaders(this.apiKey, body),
         body: body !== undefined ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(this.requestTimeoutMs),
+        signal: signal ? AbortSignal.any([signal, requestTimeout]) : requestTimeout,
       });
       text = await res.text();
     } catch (err) {

@@ -273,7 +273,8 @@ export async function waitForTaskAndMaybeDownload(
         clock: deps.clock ?? systemClock,
         timeoutMs: opts.timeoutMs,
         schedule: scheduleFromEnv(env),
-        query: async () => (await client.queryTask<TaskStatusData>(spec.queryPath, opts.taskId)).data,
+        query: async (signal) =>
+          (await client.queryTask<TaskStatusData>(spec.queryPath, opts.taskId, signal)).data,
         isTerminal: (d) => isTerminalStatus(d.status),
         onProgress: (elapsed) =>
           reporter.spinnerUpdate(`Generating… ${Math.floor(elapsed / 1000)}s elapsed`),

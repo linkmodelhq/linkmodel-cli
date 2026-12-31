@@ -41,7 +41,7 @@ export class PollTimeoutError extends Error {
 export interface PollOptions<T> {
   clock: PollClock;
   timeoutMs: number;
-  query: () => Promise<T>;
+  query: (signal: AbortSignal) => Promise<T>;
   isTerminal: (value: T) => boolean;
   /** Called before each request with elapsed milliseconds, used for spinner text. */
   onProgress?: (elapsedMs: number) => void;
@@ -76,11 +76,21 @@ export async function poll<T>(options: PollOptions<T>): Promise<T> {
     }
 
     onProgress?.(elapsed);
-    const value = await query();
+    const budget = timeoutMs - (clock.now() - start);
+    if (budget <= 0) throw new PollTimeoutError(clock.now() - start);
+    const signal = AbortSignal.timeout(Math.min(Math.ceil(budget), 2_147_483_647));
+    let value: T;
+    try {
+      value = await query(signal);
+    } catch (error) {
+      if (signal.aborted) throw new PollTimeoutError(clock.now() - start);
+      throw error;
+    }
+
+    const queryElapsed = clock.now() - start;
+    if (signal.aborted || queryElapsed >= timeoutMs) throw new PollTimeoutError(queryElapsed);
     if (isTerminal(value)) return value;
 
-    const remaining = timeoutMs - (clock.now() - start);
-    if (remaining <= 0) throw new PollTimeoutError(clock.now() - start);
-    await clock.sleep(Math.min(interval, remaining));
+    await clock.sleep(Math.min(interval, timeoutMs - queryElapsed));
   }
 }
